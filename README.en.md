@@ -14,7 +14,7 @@ I am a musician, not a programmer. I don't know how to program and I didn't have
 
 ## What is X-PLAYER?
 
-X-PLAYER is a local music player for Windows, with a dark theme. It shows a detailed waveform of each song, calculates its BPM and KEY (Camelot notation), draws real-time visualizers and lets you record video of what is playing and what is seen on screen, ready to share.
+X-PLAYER is a local music player for Windows and macOS, with a dark theme. It shows a detailed waveform of each song, calculates its BPM and KEY (Camelot notation), draws real-time visualizers and lets you record video of what is playing and what is seen on screen, ready to share.
 
 > X-PLAYER is an independent project. It does not use code from Serato, MiniMeters or Rekordbox and is not affiliated with those brands; it is only inspired by their way of showing music.
 
@@ -232,10 +232,12 @@ If you use it to record your videos, to look at your songs or simply to enjoy yo
 
 - **Windows**: ready and available in Releases (installer and portable version).
 - **macOS**: available in Releases for Apple Silicon and Intel.
-- **Android**: in development, a lightweight version for phones and tablets.
+- **Android**: reduced version on the way, arriving before New Year.
 - **iOS**: a possible future version, with no dates promised.
 
-The reduced Android version is coming before New Year.
+
+
+Changelog: [CHANGELOG.md](CHANGELOG.md)
 
 ## License
 
