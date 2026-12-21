@@ -50,8 +50,12 @@ gh repo create X-Player --public --description "Reproductor de audio local con w
 
 - **Instalador (recomendado):** `X-Player-Setup.exe` (Windows 10/11, 64 bits, sin permisos de administrador).
 - **Portable:** `X-Player.exe` (no requiere instalación).
+- **macOS Apple Silicon:** `X-Player-macOS-arm64.zip`
+- **macOS Intel:** `X-Player-macOS-x64.zip`
 
-El instalador no está firmado. Si Windows muestra un aviso, elige "Más información" y "Ejecutar de todas formas".
+El instalador no está firmado. Si Windows muestra un aviso, elige "Más información" y "Ejecutar de todas formas". En macOS, abre la app con clic derecho → Abrir.
+
+Los ZIP de macOS se crean con el workflow **Actions → Build macOS** al indicar el tag.
 ```
 
 5. Adjunta estos archivos en **Attach binaries**:
