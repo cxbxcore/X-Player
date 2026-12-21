@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="xplayerlogox.png" alt="X-PLAYER" width="160">
+  <img src="docs/logo.png" alt="X-PLAYER" width="340">
 </p>
 
 <h1 align="center">X-PLAYER</h1>
@@ -10,15 +10,13 @@
   <strong>Local audio player with a Serato-style waveform, BPM, Camelot KEY, MiniMeters-style panels and a video recorder with audio. For Windows and macOS.</strong>
 </p>
 
-I am a musician and I wanted to create content for my social media showing my songs with a waveform and meters, like the videos that circulate everywhere. The options I found were Serato or Rekordbox, which are DJ programs, heavy and full of things I didn't need, or MiniMeters, which shows the meters but doesn't play or record. So I built the tool I was missing: a simple, lightweight player that brings everything together in one place. You open a folder, play a song and X-PLAYER draws its waveform, detects its BPM and KEY, shows you the audio panels and, if you want, records it all as a video with sound ready to upload. Everything runs on your computer: no accounts, no cloud, and your music never leaves your machine.
-
-<p align="center">
-  <img src="docs/screenshots/main.png" alt="X-PLAYER" width="900">
-</p>
+I am a musician, not a programmer. I don't know how to program and I didn't have the resources to pay a developer, so I made this program with artificial intelligence, as best I could, from an idea I had had for a long time: I didn't want to open MiniMeters, Serato and OBS just to record the spectrum of a song. What mattered most to me was reconstructing the waveform in Serato style, and that is the heart of X-PLAYER. The rest, the Rekordbox style, the MiniMeters-style meters and Mega Oscilloscope, is a plus. The meters are generic, they work, but they are not an exact copy of anything. It is open source because that is how it should be. Use it, improve it, make it yours.
 
 ## What is X-PLAYER?
 
-X-PLAYER is a local audio player for Windows and macOS, made for people who make music and for people who like to look at it as much as listen to it. It combines a Serato-style waveform, automatic BPM and KEY (Camelot) detection, MiniMeters-style measurement panels and a video recorder with audio, all in a simple, lightweight application.
+X-PLAYER is a local music player for Windows, with a dark theme. It shows a detailed waveform of each song, calculates its BPM and KEY (Camelot notation), draws real-time visualizers and lets you record video of what is playing and what is seen on screen, ready to share.
+
+> X-PLAYER is an independent project. It does not use code from Serato, MiniMeters or Rekordbox and is not affiliated with those brands; it is only inspired by their way of showing music.
 
 ## Features
 
@@ -178,7 +176,7 @@ The analysis cache and settings are saved in the user's folder (`%APPDATA%\X-Pla
 
 ## Known issues
 
-- The Windows and macOS applications are not digitally signed, so the system may show warnings the first time you open them (see installation).
+- The application is not digitally signed, so Windows SmartScreen or macOS Gatekeeper may show warnings the first time (see installation).
 - BPM and KEY analysis may be inaccurate on some tracks. It can be corrected manually from the editor and is saved in the local database.
 - On macOS, video recording may depend on the codecs available on the system.
 
@@ -226,9 +224,9 @@ In the Issues section on GitHub.
 
 ## From an artist for artists
 
-X-PLAYER is not a product from a big company: it is a tool made by a musician, for musicians, DJs, producers and creators who want to show their music in a different way. If you use it to record your videos, to look at your songs or simply to enjoy your library, it has already fulfilled its purpose.
+X-PLAYER was made by an artist, for artists. It is not a product from a big company: it is a personal tool that I share because I believe it can help other musicians, DJs and creators show their music.
 
-The code is open: clone it, study it, improve it and share your version. And if you have ideas to make it better, they are welcome in Issues.
+If you use it to record your videos, to look at your songs or simply to enjoy your library, it has already fulfilled its purpose. The code is open: clone it, study it, improve it and share your version.
 
 ## Platforms
 
@@ -238,6 +236,8 @@ The code is open: clone it, study it, improve it and share your version. And if 
 - **iOS**: a possible future version, with no dates promised.
 
 The reduced Android version is coming before New Year.
+
+The Android version is a simpler, simplified player; it does not replace generic players: it has no playlist, it has no YouTube or Spotify APIs, it is entirely local and it is for practically the same thing as the PC X-PLAYER, with these differences: it has no internal recorder, because every phone can record the screen; the little meter windows cannot be resized; the spectrogram, the stereoscope, the spectrum, the oscilloscope and the waveform are there; the waveform does not change colors, it is a static Serato-style color; you cannot drag or modify the zoom much, the zoom is static, it changes from 1x to 2x and back, with a tap on the waveform; it has a repeat playback function; it detects BPM and key, and to modify them if they are not detected correctly you do a quick double tap where the key or the BPM is; it analyzes the library without saving cache to save cache, so every time a song is played you wait a few seconds while the scanning progress is shown to the right of the next-song button, it finishes scanning and that's it, the same with all songs.
 
 ## License
 
