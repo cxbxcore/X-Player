@@ -3,6 +3,7 @@
 </p>
 
 <h1 align="center">X-PLAYER</h1>
+[English version](README.en.md)
 
 <p align="center">
   Reproductor de audio local para DJ y uso en escritorio, con waveform estilo Serato,<br>
@@ -43,7 +44,7 @@ pantalla, listo para compartir.
   la misma ventana.
 - **Grabador de video tipo screen record**: graba en MP4 con el audio incluido.
   El waveform siempre se graba; Label, Artwork y Meters se pueden activar o desactivar.
-  Resolución de 1024, 1280, 1920 o 2048 px de ancho, 30 fps.
+  Resolución de 1280, 1920 o 2048 px de ancho, 30 fps.
   El archivo se guarda como `DDMMAAAA_HH-MM.mp4` en la carpeta de Videos.
 - **Atajos rápidos** para todo: ver la tabla abajo.
 - **Instalador en español** para Windows, por usuario, sin permisos de administrador.
@@ -227,6 +228,48 @@ La caché de análisis se guarda en `%LOCALAPPDATA%\X-Player\cache`.
 - La app no está firmada digitalmente, así que Windows puede mostrar un aviso al abrir
   el instalador. Elige "Más información" y "Ejecutar de todas formas".
 
+## Preguntas frecuentes
+
+### ¿Por qué Windows o Mac avisan que la app no está firmada? ¿Es segura?
+
+La aplicación es completamente segura. El aviso aparece porque no está firmada digitalmente, no porque tenga algo malo.
+
+### ¿Es gratis y va a seguir siendo gratis?
+
+Sí, es de código abierto.
+
+### ¿En qué se diferencia de Serato, Rekordbox o MiniMeters?
+
+Serato y Rekordbox son programas de DJ. X-PLAYER es un reproductor simple y sencillo, para que no consuma tanta RAM. MiniMeters te ayuda cuando quieres ver los meters mientras reproduces en otro programa, por ejemplo mientras usas FL Studio, Ableton o cualquier DAW. X-PLAYER ya lo trae todo junto: si solo quieres ver tu música o grabarla, te sirve X-PLAYER. Son dos alternativas.
+
+### ¿Puedo grabar solo el waveform?
+
+Sí. Se puede seleccionar si grabar o no la zona de label, la zona de la carátula y los meters. Por el momento el waveform es el único que no se puede desactivar, los demás se activan o desactivan a voluntad.
+
+### ¿Qué hago si el BPM o el key salen mal analizados?
+
+Ahí están las instrucciones de cómo editarlos. Si el programa no detecta bien el key en el que trabajaste tu canción o el BPM, tú lo editas y ya queda listo.
+
+### ¿Va a haber versión de Android? ¿Y de iOS?
+
+Sí, va a haber versión de Android, y voy a ver la forma de hacer que sea posible también en iOS.
+
+### ¿Puedo usar los videos que grabo para mis redes, aunque la música sea de otro artista?
+
+Sí. De hecho tuve la idea de crear este programa para que se me haga más fácil hacer contenido, los videos y todo, sea la música de lo que sea, porque hay gente que le gusta hacer contenido haciendo tops, usando meters, waveforms y demás.
+
+### ¿El programa sube mi música a algún lado?
+
+No, es enteramente local.
+
+### ¿Puedo modificar el programa y compartir mi versión?
+
+Sí, y quisiera que me pasen las versiones nuevas para ver qué otras ideas le están añadiendo.
+
+### Encontré un error, ¿dónde lo reporto?
+
+En la sección de Issues de GitHub.
+
 ## De un artista para artistas
 
 X-PLAYER está hecho de un artista para artistas. Si quieres añadirle más cosas y herramientas, clona el repo y hazlo a tu gusto. Nomás compárteme cuando lo hagas, porque quiero ver cuánto cariño y desarrollo le dan a esta idea que tuve.
@@ -238,7 +281,7 @@ X-PLAYER está hecho de un artista para artistas. Si quieres añadirle más cosa
 - **Android**: versión ligera en desarrollo, solo reproductor con waveform, estereómetro, espectro, espectrograma y osciloscopio, más KEY y BPM, sin grabador ni playlist.
 - **iOS**: todavía sin versión; un port es bienvenido.
 
-La versión de Windows estaría lista en su forma final antes de Año Nuevo.
+La versión reducida de Android va a llegar antes de Año Nuevo.
 
 ## Licencia
 
@@ -256,3 +299,5 @@ Publicado bajo la licencia MIT. Ver [LICENSE](LICENSE).
 - X: https://twitter.com/Iamcxb
 - YouTube: https://www.youtube.com/channel/UCDb-eTr3iWKXv0ukQEW-Azg
 - Discord: https://discord.gg/AdPUXS4cKF
+
+Apoya el proyecto: http://paypal.me/saul.dxsgn
