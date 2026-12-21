@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Builds y salidas
+build/
+dist/
+*.spec
+
+# Instalador de terceros (herramienta local de compilacion)
+build_tools/InnoSetup/
+
+# Binarios pesados / archivos de prueba que no van al repo
+SeratoDJPro2.exe
+base.apk
+t.mp4
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

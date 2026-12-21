@@ -1,0 +1,206 @@
+<p align="center">
+  <img src="xplayerlogox.png" alt="X-PLAYER" width="220">
+</p>
+
+<h1 align="center">X-PLAYER</h1>
+
+<p align="center">
+  Reproductor de audio local para DJ y uso en escritorio, con waveform estilo Serato,<br>
+  análisis de BPM y KEY Camelot, paneles tipo MiniMeters y grabador de video con audio.<br>
+  <b>CXB &amp; Dark Lord Releases</b>
+</p>
+
+---
+
+## Qué es X-PLAYER
+
+X-PLAYER es un reproductor de música local para Windows, con tema oscuro. Muestra el
+waveform detallado de la pista, calcula BPM y tonalidad en formato Camelot, dibuja
+visualizadores en tiempo real y permite grabar un video de lo que suena y se ve en
+pantalla, listo para compartir.
+
+> X-PLAYER es un proyecto independiente. No usa código de Serato, MiniMeters ni
+> Rekordbox, y no está afiliado a ninguna de esas marcas.
+
+## Características
+
+- **Waveform detallado estilo Serato**: 8 bandas de frecuencia por columna de píxel,
+  colores por banda (graves carmesí, medios cálidos, agudos azules y violetas) y
+  paleta ajustable en `xplayer/ui/serato_waveform.json`.
+- **Grid de beats**: líneas finas y dobles, sin etiquetas, con la misma opacidad.
+- **4 estilos de waveform**: Serato, Rekordbox, Osciloscopio y MiniMeters (tecla `X`).
+- **HUMAN MODE**: 3 modos de color para el waveform (tecla `Z`).
+- **Análisis de pista**: BPM con detección de beats y KEY en notación Camelot,
+  en un hilo aparte y con caché en disco para abrir rápido la próxima vez.
+- **Paneles tipo MiniMeters**: espectrograma, osciloscopio, espectro y estéreo metro.
+  Se pueden activar o desactivar desde el menú **Ver**.
+- **Metadatos y portada**: lee etiquetas del archivo. Si un MP3 no tiene portada,
+  muestra el logo de X-PLAYER.
+- **Lista de reproducción**: agrega archivos o una carpeta completa (`Ctrl+L`).
+- **Instancia única**: si X-PLAYER ya está abierto y abres otra canción, se carga en
+  la misma ventana.
+- **Grabador de video tipo screen record**: graba en MP4 con el audio incluido.
+  El waveform siempre se graba; Label, Artwork y Meters se pueden activar o desactivar.
+  Resolución de 1280, 1920 o 2048 px de ancho, 30 fps.
+  El archivo se guarda como `DDMMAAAA_HH-MM.mp4` en la carpeta de Videos.
+- **Atajos rápidos** para todo: ver la tabla abajo.
+- **Instalador en español** para Windows, por usuario, sin permisos de administrador.
+
+## Capturas
+
+> Agrega aquí tus capturas de pantalla en la carpeta `docs/` y enlázalas con
+> `![Vista principal](docs/captura.png)`.
+
+## Descarga e instalación
+
+1. Descarga el instalador desde la sección **Releases** de este repositorio:
+   `X-Player-Setup.exe`.
+2. Ejecútalo y sigue los pasos del asistente. Se instala en tu carpeta de usuario,
+   no necesita permisos de administrador.
+3. Abre X-PLAYER desde el menú Inicio o desde el acceso directo del escritorio.
+
+También existe la versión portable `X-Player.exe`, que no requiere instalación.
+
+### Requisitos
+
+- Windows 10 o 11 de 64 bits.
+- Tarjeta de sonido o salida de audio activa.
+- Para compilar desde el código: Python 3.12 o superior.
+
+### Formatos de audio compatibles
+
+MP3, WAV, FLAC, OGG, OGA, OPUS, M4A, M4B, AAC, WMA, AIFF, AIF, APE, WV, MPC, MKA,
+AC3 y DTS. La decodificación usa FFmpeg a través de PyAV.
+
+## Atajos de teclado
+
+| Tecla | Acción |
+|---|---|
+| `Espacio` | Reproducir / Pausa |
+| `R` | Grabar / Detener video |
+| `X` | Cambiar estilo de waveform |
+| `Z` | HUMAN MODE (modos de color) |
+| `B` | Alternar BPM (×2 / ÷2) |
+| `←` / `→` | Retroceder / avanzar 5 segundos |
+| `Ctrl+←` / `Ctrl+→` | Pista anterior / siguiente |
+| `Ctrl+O` | Abrir archivo(s) |
+| `Ctrl+D` | Abrir carpeta |
+| `Ctrl+L` | Mostrar u ocultar la lista de reproducción |
+| `Ctrl+Shift+E` | Expulsar canción |
+| `+` / `=` / `-` | Zoom del waveform |
+| `F11` | Pantalla completa |
+| `Ctrl+Q` | Salir |
+
+## Uso rápido
+
+1. Abre una canción con `Ctrl+O` o arrastra archivos a la ventana.
+2. Espera un momento mientras se analiza el BPM y la tonalidad. La próxima vez que
+   abras esa pista, se carga desde la caché.
+3. Elige el estilo de waveform con `X` y el modo de color con `Z`.
+4. Pulsa `R` para empezar a grabar el video y `R` otra vez para detenerlo.
+5. El video queda en tu carpeta de Videos del usuario. Puedes cambiar la carpeta
+   desde el menú **Video**.
+
+## Compilar desde el código
+
+```bash
+# 1. Clonar el repositorio
+git clone https://github.com/TU-USUARIO/X-Player.git
+cd X-Player
+
+# 2. Crear el entorno virtual e instalar dependencias
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt pyinstaller
+
+# 3. Ejecutar sin compilar
+.venv\Scripts\python.exe -m xplayer
+# o con run.bat
+```
+
+### Crear el ejecutable y el instalador
+
+```bash
+# Ejecutable portable (se genera en dist/X-Player.exe)
+.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --onefile --windowed ^
+  --name "X-Player" --icon xplayer.ico ^
+  --add-data "xplayerlogox.png;." ^
+  --add-data "xplayer/ui/serato_waveform.json;xplayer/ui" ^
+  --collect-all av --collect-all sounddevice xplayer_launcher.py
+
+# Instalador (requiere Inno Setup 6; se genera en dist/X-Player-Setup.exe)
+build_tools\InnoSetup\ISCC.exe installer.iss
+```
+
+Para subir la versión, cambia el número en `xplayer/__init__.py` y en `installer.iss`,
+compila y adjunta `dist/X-Player-Setup.exe` a un nuevo Release.
+
+## Estructura del proyecto
+
+```
+X-Player/
+├─ xplayer/
+│  ├─ __main__.py          Inicio de la app e instancia única
+│  ├─ theme.py             Tema oscuro, colores Camelot e icono
+│  ├─ audio/
+│  │  ├─ decoder.py        Decodificación con PyAV
+│  │  ├─ engine.py         Motor de reproducción (sounddevice)
+│  │  ├─ analysis.py       BPM, beats, KEY Camelot, picos y bandas
+│  │  ├─ dsp.py            Procesamiento de señal
+│  │  └─ metadata.py       Lectura y escritura de etiquetas y portada
+│  └─ ui/
+│     ├─ main_window.py    Ventana principal, menús y atajos
+│     ├─ waveform.py       Waveform y modelos de color
+│     ├─ serato_waveform.json  Ajustes del waveform y la paleta
+│     ├─ panels.py         Espectrograma, osciloscopio, espectro, estéreo
+│     ├─ recorder.py       Grabador de video MP4 con audio
+│     ├─ seekbar.py        Barra de progreso
+│     ├─ header.py         Encabezado
+│     └─ icons.py          Iconos dibujados en código
+├─ android/                Versión Android en Kotlin + Compose
+├─ build_tools/            Utilidades para crear icono e instalar Inno Setup
+├─ installer.iss           Script del instalador Inno Setup
+├─ xplayer_launcher.py     Punto de entrada para PyInstaller
+└─ requirements.txt        Dependencias de Python
+```
+
+La caché de análisis se guarda en `%LOCALAPPDATA%\X-Player\cache`.
+
+## Versión Android
+
+En `android/` hay una versión para Android escrita en Kotlin con Jetpack Compose
+(biblioteca local, análisis de BPM y KEY, reproductor y visualizadores). Es un
+proyecto aparte con su propio `gradlew`. Para compilarla necesitas Android Studio
+o el SDK de Android con Java 17.
+
+```bash
+cd android
+./gradlew assembleDebug
+```
+
+## Tecnologías
+
+- [Python](https://www.python.org/) y [PySide6](https://doc.qt.io/qtforpython-6/) para la interfaz.
+- [PyAV](https://pyav.org/) (FFmpeg) para leer y escribir audio y video.
+- [sounddevice](https://python-sounddevice.readthedocs.io/) para reproducir audio.
+- [NumPy](https://numpy.org/) para el análisis y el waveform.
+- [mutagen](https://mutagen.readthedocs.io/) para los metadatos.
+- [Pillow](https://python-pillow.org/) para la utilidad que genera el icono.
+- [PyInstaller](https://pyinstaller.org/) e [Inno Setup](https://jrsoftware.org/isinfo.php)
+  para el ejecutable y el instalador.
+- [Kotlin](https://kotlinlang.org/) y [Jetpack Compose](https://developer.android.com/jetpack/compose)
+  para la app Android.
+
+## Problemas conocidos
+
+- El primer análisis de una pista tarda unos segundos; después queda en caché.
+- Si un archivo no se escucha, revisa la salida de audio seleccionada en Windows.
+- La app no está firmada digitalmente, así que Windows puede mostrar un aviso al abrir
+  el instalador. Elige "Más información" y "Ejecutar de todas formas".
+
+## Licencia
+
+Publicado bajo la licencia MIT. Ver [LICENSE](LICENSE).
+
+## Autor
+
+**CXB & Dark Lord Releases**
