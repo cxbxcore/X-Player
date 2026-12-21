@@ -1,0 +1,28 @@
+name: Build iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Build package
+        working-directory: ios
+        run: swift build
+
+      - name: Run tests
+        working-directory: ios
+        run: swift test
+
+      # Nota: la compilacion de la app iOS (.xcodeproj) y la firma requieren
+      # un proyecto Xcode y una cuenta Apple Developer. Se anadiran cuando existan.
