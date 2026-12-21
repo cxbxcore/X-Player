@@ -10,37 +10,28 @@
   <strong>Local audio player with a Serato-style waveform, BPM, Camelot KEY, MiniMeters-style panels and a video recorder with audio. For Windows and macOS.</strong>
 </p>
 
-<p align="center">
-  <em>By CXB & Dark Lord Releases</em>
-</p>
-
-I am a musician, and I wanted to show my songs on social media with a waveform and meters like the videos that circulate everywhere. Serato and Rekordbox are DJ programs, heavy and full of things I didn't need; MiniMeters shows the meters but doesn't play or record. So I built the tool I was missing: a simple, lightweight local player that brings everything together. You open a folder, play a song and X-PLAYER draws its waveform, detects its BPM and KEY, shows you the panels and records it all as a video with sound ready to upload. Everything runs on your computer: no accounts, no cloud, and your music never leaves your machine.
+I am a musician and I wanted to create content for my social media showing my songs with a waveform and meters, like the videos that circulate everywhere. The options I found were Serato or Rekordbox, which are DJ programs, heavy and full of things I didn't need, or MiniMeters, which shows the meters but doesn't play or record. So I built the tool I was missing: a simple, lightweight player that brings everything together in one place. You open a folder, play a song and X-PLAYER draws its waveform, detects its BPM and KEY, shows you the audio panels and, if you want, records it all as a video with sound ready to upload. Everything runs on your computer: no accounts, no cloud, and your music never leaves your machine.
 
 <p align="center">
   <img src="docs/screenshots/main.png" alt="X-PLAYER" width="900">
 </p>
 
-## What X-PLAYER is
+## What is X-PLAYER?
 
-X-PLAYER is a local audio player with a professional look and features aimed at DJs, producers and anyone who wants to see their music while it plays. It combines a Serato DJ-style waveform, automatic BPM and KEY (Camelot) analysis, measurement panels like MiniMeters (Peak, RMS, LUFS, spectrum, spectrogram, goniometer...) and a video recorder that captures the waveform, the cover artwork, the label and the meters in MP4 with audio.
-
-Everything is processed locally: no account is needed and your files never leave your computer.
+X-PLAYER is a local audio player for Windows and macOS, made for people who make music and for people who like to look at it as much as listen to it. It combines a Serato-style waveform, automatic BPM and KEY (Camelot) detection, MiniMeters-style measurement panels and a video recorder with audio, all in a simple, lightweight application.
 
 ## Features
 
-- **Serato-style waveform**: overview with zoom, beatgrid, hotcues and beat counter.
-- **4 waveform styles**: classic, red, violet and minimalist, with theme and accent-color customization.
-- **HUMAN MODE**: manual editing of the beatgrid, BPM (×2 and ÷2, tap tempo) and KEY, with ±10 ms offset adjustment.
-- **BPM and Camelot KEY analysis**: automatic detection of tempo and key, with local cache so it does not analyze twice.
-- **Cues and hotcues**: cue points and 8 hotcues per track, saved in the database.
-- **Pitch control**: speed from 0.5x to 2x, with or without pitch lock.
-- **MiniMeters-style panels**: Peak, RMS, LUFS, spectrum (FFT), spectrogram, stereo width, goniometer and correlation, in floating panels that you can move and resize.
-- **Video recorder with audio**: record the waveform, label, artwork and meters in MP4. Resolution of 1280, 1920 or 2048 px wide, 30 fps. The waveform is always recorded; Label, Artwork and Meters can be turned on or off.
-- **Library**: folder browsing with search, drag and drop, album artwork and metadata reading (title, artist, album and genre).
-- **Metadata editor**: correct the BPM and KEY manually if the analysis fails.
-- **Themes**: dark, light, violet and green, with customizable accent colors.
-- **Update checker**: it lets you know if there is a new version on GitHub.
-- **Keyboard shortcuts** for playback, navigation and recording.
+- **Serato-style waveform** in four styles: classic, red, violet and minimalist, with zoom, beatgrid and hotcues.
+- **Automatic BPM and KEY (Camelot) analysis**, with manual editing and a local database so the analysis is not repeated.
+- **HUMAN MODE** to move the BPM, KEY and beatgrid freely, like a DJ program.
+- **MiniMeters-style panels**: Peak, RMS, LUFS, spectrum, spectrogram, stereo width, goniometer and correlation, in floating panels.
+- **Video recorder with audio**: record the waveform, the label, the artwork and the meters in MP4 with sound. Resolution of 1280, 1920 or 2048 px wide, 30 fps. The waveform is always recorded; Label, Artwork and Meters can be turned on or off.
+- **Library** with folder browsing, search, drag and drop, album artwork and metadata.
+- **Cues and hotcues**: cue points and 8 colored hotcues per track.
+- **Pitch control** from 0.5x to 2x, with or without pitch lock.
+- **Customization**: dark and light themes, accent colors and a configurable layout of panels and sections.
+- **Update checker** on GitHub.
 
 ## Screenshots
 
@@ -62,7 +53,7 @@ Everything is processed locally: no account is needed and your files never leave
 
 ## Download and installation
 
-Download the latest version from [Releases](https://github.com/cxbxcore/X-Player/releases).
+Download the latest version from the [Releases](https://github.com/cxbxcore/X-Player/releases) section.
 
 ### Windows
 
@@ -85,7 +76,7 @@ xattr -dr com.apple.quarantine /Applications/X-Player.app
 
 Then try opening it again.
 
-### Requirements
+## Requirements
 
 - **Windows**: Windows 10 or 11 (64-bit).
 - **macOS**: macOS 12 (Monterey) or later, Apple Silicon or Intel depending on the version you download.
