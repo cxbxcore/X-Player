@@ -17,12 +17,12 @@ SeratoDJPro2.exe
 base.apk
 t.mp4
 
-# Android
-android/.gradle/
-android/build/
-android/app/build/
-android/local.properties
-android/.idea/
+# Android (en desarrollo, no se publica todavia)
+android/
+
+# Originales de capturas y logos (en el repo van las copias optimizadas en docs/)
+screens/
+iconandlogo/
 
 # Sistema / editores
 .DS_Store

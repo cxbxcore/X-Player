@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="xplayerlogox.png" alt="X-PLAYER" width="220">
+  <img src="docs/logo.png" alt="X-PLAYER" width="340">
 </p>
 
 <h1 align="center">X-PLAYER</h1>
@@ -48,8 +48,23 @@ pantalla, listo para compartir.
 
 ## Capturas
 
-> Agrega aquí tus capturas de pantalla en la carpeta `docs/` y enlázalas con
-> `![Vista principal](docs/captura.png)`.
+![Vista principal de X-PLAYER](docs/screenshots/main.png)
+
+| Waveform clásico | Waveform rojo |
+|---|---|
+| ![Waveform clásico](docs/screenshots/waveform-clasico.png) | ![Waveform rojo](docs/screenshots/waveform-rojo.png) |
+| ![Waveform violeta](docs/screenshots/waveform-violeta.png) | ![Waveform minimalista](docs/screenshots/waveform-minimal.png) |
+
+![Paneles MiniMeters y waveform](docs/screenshots/paneles.png)
+
+<p align="center">
+  <img src="docs/screenshots/player.png" alt="Reproductor con paneles" width="49%">
+  <img src="docs/screenshots/player-rojo.png" alt="Reproductor con waveform rojo" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/player-gris.png" alt="Modo de color gris (HUMAN MODE)" width="70%">
+</p>
 
 ## Descarga e instalación
 
@@ -156,7 +171,7 @@ X-Player/
 │     ├─ seekbar.py        Barra de progreso
 │     ├─ header.py         Encabezado
 │     └─ icons.py          Iconos dibujados en código
-├─ android/                Versión Android en Kotlin + Compose
+├─ docs/                   Logo, icono y capturas de pantalla
 ├─ build_tools/            Utilidades para crear icono e instalar Inno Setup
 ├─ installer.iss           Script del instalador Inno Setup
 ├─ xplayer_launcher.py     Punto de entrada para PyInstaller
@@ -164,18 +179,6 @@ X-Player/
 ```
 
 La caché de análisis se guarda en `%LOCALAPPDATA%\X-Player\cache`.
-
-## Versión Android
-
-En `android/` hay una versión para Android escrita en Kotlin con Jetpack Compose
-(biblioteca local, análisis de BPM y KEY, reproductor y visualizadores). Es un
-proyecto aparte con su propio `gradlew`. Para compilarla necesitas Android Studio
-o el SDK de Android con Java 17.
-
-```bash
-cd android
-./gradlew assembleDebug
-```
 
 ## Tecnologías
 
@@ -187,8 +190,6 @@ cd android
 - [Pillow](https://python-pillow.org/) para la utilidad que genera el icono.
 - [PyInstaller](https://pyinstaller.org/) e [Inno Setup](https://jrsoftware.org/isinfo.php)
   para el ejecutable y el instalador.
-- [Kotlin](https://kotlinlang.org/) y [Jetpack Compose](https://developer.android.com/jetpack/compose)
-  para la app Android.
 
 ## Problemas conocidos
 

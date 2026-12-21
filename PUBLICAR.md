@@ -5,9 +5,9 @@ Esta guía tiene todo lo que hay que copiar y pegar en GitHub.
 ## 1. Datos del repositorio
 
 - **Nombre:** `X-Player`
-- **Descripción:** `Reproductor de audio local con waveform estilo Serato, BPM, KEY Camelot, paneles tipo MiniMeters y grabador de video con audio. Para Windows y Android.`
+- **Descripción:** `Reproductor de audio local con waveform estilo Serato, BPM, KEY Camelot, paneles tipo MiniMeters y grabador de video con audio. Para Windows.`
 - **Visibilidad:** pública
-- **Temas (topics):** `python`, `pyside6`, `audio-player`, `dj`, `waveform`, `serato`, `bpm`, `camelot`, `screen-recorder`, `windows`, `android`, `kotlin`, `music`
+- **Temas (topics):** `python`, `pyside6`, `audio-player`, `dj`, `waveform`, `serato`, `bpm`, `camelot`, `screen-recorder`, `windows`, `music`
 
 ## 2. Crear el repositorio y subir el código
 
@@ -28,7 +28,7 @@ git push -u origin main
 Opción B: con GitHub CLI (`gh`), si lo tienes instalado:
 
 ```bash
-gh repo create X-Player --public --description "Reproductor de audio local con waveform estilo Serato, BPM, KEY Camelot, paneles tipo MiniMeters y grabador de video con audio. Para Windows y Android." --source . --push
+gh repo create X-Player --public --description "Reproductor de audio local con waveform estilo Serato, BPM, KEY Camelot, paneles tipo MiniMeters y grabador de video con audio. Para Windows." --source . --push
 ```
 
 ## 3. Primer Release
@@ -63,7 +63,7 @@ El instalador no está firmado. Si Windows muestra un aviso, elige "Más informa
 
 - **About**: pega la descripción y los topics de la sección 1.
 - **Website**: déjalo vacío o pon tu enlace.
-- **Social preview**: sube `xplayerlogox.png` como imagen de vista previa.
+- **Social preview**: sube `docs/logo.png` como imagen de vista previa.
 - **Issues**: actívalos si quieres recibir reportes de errores.
 
 ## 5. Qué NO se sube al repositorio
@@ -74,6 +74,7 @@ Ya está excluido en `.gitignore`:
 - `base.apk` y `t.mp4` (archivos de prueba)
 - `.venv/`, `build/`, `dist/`
 - `build_tools/InnoSetup/` (herramienta de terceros)
-- `android/build/`, `android/.gradle/`, `android/local.properties`
+- `android/` (en desarrollo, no se publica todavía)
+- `screens/` e `iconandlogo/` (originales; en el repo van las copias optimizadas en `docs/`)
 
 Los binarios del Release se suben a **Releases**, no al código.
