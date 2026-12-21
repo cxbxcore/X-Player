@@ -279,8 +279,8 @@ X-PLAYER está hecho de un artista para artistas. Si quieres añadirle más cosa
 
 - **Windows**: disponible con instalador y portable en Releases.
 - **macOS**: disponible en Releases para Apple Silicon e Intel, sin firmar; abrir con clic derecho la primera vez.
-- **Android**: versión reducida disponible en su propio repositorio: [X-PLAYER Android](https://github.com/cxbxcore/X-PLAYER-Android).
-- **iOS**: todavía sin versión; un port es bienvenido.
+- **Android**: la versión móvil hoy es la de Android, reducida, disponible en el repositorio [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile).
+- **iOS**: todavía sin versión; llegará después a ese mismo repositorio, [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile).
 
 
 
