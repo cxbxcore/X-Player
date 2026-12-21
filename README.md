@@ -18,7 +18,7 @@ Soy músico, no programador. No sé programar y no tenía recursos para pagarle 
 
 ## Qué es X-PLAYER
 
-X-PLAYER es un reproductor de música local para Windows, con tema oscuro. Muestra el
+X-PLAYER es un reproductor de música local para Windows y macOS, con tema oscuro. Muestra el
 waveform detallado de la pista, calcula BPM y tonalidad en formato Camelot, dibuja
 visualizadores en tiempo real y permite grabar un video de lo que suena y se ve en
 pantalla, listo para compartir.
@@ -279,10 +279,12 @@ X-PLAYER está hecho de un artista para artistas. Si quieres añadirle más cosa
 
 - **Windows**: disponible con instalador y portable en Releases.
 - **macOS**: disponible en Releases para Apple Silicon e Intel, sin firmar; abrir con clic derecho la primera vez.
-- **Android**: versión ligera en desarrollo, solo reproductor con waveform, estereómetro, espectro, espectrograma y osciloscopio, más KEY y BPM, sin grabador ni playlist.
+- **Android**: versión reducida en camino, llega antes de Año Nuevo.
 - **iOS**: todavía sin versión; un port es bienvenido.
 
-La versión reducida de Android va a llegar antes de Año Nuevo.
+
+
+Historial de cambios: [CHANGELOG.md](CHANGELOG.md)
 
 ## Licencia
 
