@@ -7,31 +7,40 @@
 [Versión en español](README.md)
 
 <p align="center">
-  <strong>Local audio player with a Serato-style waveform, BPM, Camelot KEY, MiniMeters-style panels and a video recorder with audio.</strong>
+  <strong>Local audio player with a Serato-style waveform, BPM, Camelot KEY, MiniMeters-style panels and a video recorder with audio. For Windows and macOS.</strong>
 </p>
+
+<p align="center">
+  <em>By CXB & Dark Lord Releases</em>
+</p>
+
+I am a musician, and I wanted to show my songs on social media with a waveform and meters like the videos that circulate everywhere. Serato and Rekordbox are DJ programs, heavy and full of things I didn't need; MiniMeters shows the meters but doesn't play or record. So I built the tool I was missing: a simple, lightweight local player that brings everything together. You open a folder, play a song and X-PLAYER draws its waveform, detects its BPM and KEY, shows you the panels and records it all as a video with sound ready to upload. Everything runs on your computer: no accounts, no cloud, and your music never leaves your machine.
 
 <p align="center">
   <img src="docs/screenshots/main.png" alt="X-PLAYER" width="900">
 </p>
 
-## What is it?
+## What X-PLAYER is
 
-X-PLAYER is a local audio player for Windows and macOS, made for people who make music and for people who like to look at it as much as listen to it.
+X-PLAYER is a local audio player with a professional look and features aimed at DJs, producers and anyone who wants to see their music while it plays. It combines a Serato DJ-style waveform, automatic BPM and KEY (Camelot) analysis, measurement panels like MiniMeters (Peak, RMS, LUFS, spectrum, spectrogram, goniometer...) and a video recorder that captures the waveform, the cover artwork, the label and the meters in MP4 with audio.
 
-It was born from something very simple: I am a musician and I wanted to create content for my social media showing my own songs with a waveform, meters and the cover artwork, like the videos that circulate everywhere. The options I found were Serato or Rekordbox, which are DJ programs, heavy and full of things I didn't need, or MiniMeters, which shows the meters but does not play or record. So I built the tool I was missing: a simple, lightweight player that brings everything together in one place.
-
-You open a folder, play a song and X-PLAYER draws its waveform in Serato style, detects its BPM and KEY, shows you the audio panels and, if you want, records it all as a video with sound ready to upload to your social media. Everything runs on your computer: there are no accounts, no cloud, and your music never leaves your machine.
+Everything is processed locally: no account is needed and your files never leave your computer.
 
 ## Features
 
-- **Serato-style waveform**: four styles (classic, red, violet and minimalist), with zoom, a 0 to 100 scale, a playhead, and a waveform overview with a window for navigating through the song.
-- **BPM and KEY detection**: automatic analysis with a beatgrid aligned to the transients, Camelot notation with colors, and manual editing (BPM ×2 and ÷2, tap tempo, shift the grid by 1 beat, move the offset by ±10 ms, change the KEY). The analysis is saved in a local database so it does not have to be repeated.
-- **HUMAN MODE**: a mode that lets you move the BPM, KEY and beatgrid freely, like a DJ program, to match the waveform exactly as you want it.
-- **MiniMeters-style panels**: Peak, RMS, LUFS (integrated, short-term and momentary), spectrum (FFT), spectrogram, stereo width, goniometer, correlation and more. The panels are floating and can be arranged however you like.
-- **Video recorder with audio**: record the waveform, the label, the artwork and the meters in MP4 with sound. Resolution of 1280, 1920 or 2048 px wide, 30 fps. The waveform is always recorded; Label, Artwork and Meters can be turned on or off.
-- **Library**: open a folder or drag your songs onto the window; X-PLAYER lists them with their cover, title and artist, and remembers the last folder.
-- **Playback**: play, pause, stop, previous, next, seek, volume, mute, loop and repeat.
-- **Customization**: dark and light themes, waveform styles, accent colors, and a configurable layout of panels and sections.
+- **Serato-style waveform**: overview with zoom, beatgrid, hotcues and beat counter.
+- **4 waveform styles**: classic, red, violet and minimalist, with theme and accent-color customization.
+- **HUMAN MODE**: manual editing of the beatgrid, BPM (×2 and ÷2, tap tempo) and KEY, with ±10 ms offset adjustment.
+- **BPM and Camelot KEY analysis**: automatic detection of tempo and key, with local cache so it does not analyze twice.
+- **Cues and hotcues**: cue points and 8 hotcues per track, saved in the database.
+- **Pitch control**: speed from 0.5x to 2x, with or without pitch lock.
+- **MiniMeters-style panels**: Peak, RMS, LUFS, spectrum (FFT), spectrogram, stereo width, goniometer and correlation, in floating panels that you can move and resize.
+- **Video recorder with audio**: record the waveform, label, artwork and meters in MP4. Resolution of 1280, 1920 or 2048 px wide, 30 fps. The waveform is always recorded; Label, Artwork and Meters can be turned on or off.
+- **Library**: folder browsing with search, drag and drop, album artwork and metadata reading (title, artist, album and genre).
+- **Metadata editor**: correct the BPM and KEY manually if the analysis fails.
+- **Themes**: dark, light, violet and green, with customizable accent colors.
+- **Update checker**: it lets you know if there is a new version on GitHub.
+- **Keyboard shortcuts** for playback, navigation and recording.
 
 ## Screenshots
 
@@ -53,16 +62,15 @@ You open a folder, play a song and X-PLAYER draws its waveform in Serato style, 
 
 ## Download and installation
 
-Download the latest version from the [Releases](https://github.com/cxbxcore/X-Player/releases) section of this repository.
+Download the latest version from [Releases](https://github.com/cxbxcore/X-Player/releases).
 
 ### Windows
 
-1. Download the portable `.zip` file from Releases.
-2. Unzip it wherever you like (for example, on your Desktop or in Documents).
-3. Open the folder and run `X-Player.exe`.
-4. If Windows shows the SmartScreen warning because the application is not digitally signed, click **More info** and then **Run anyway**.
+1. Download `X-Player-Setup.exe` from Releases.
+2. Run the installer and follow the steps. It installs like any program, with shortcuts on the Desktop and in the Start menu.
+3. If Windows shows the SmartScreen warning because the application is not digitally signed, click **More info** and then **Run anyway**.
 
-It does not need to be installed: it is a portable version, so you can even carry it on a USB drive. If you prefer, there is also an installer in Releases.
+There is also a portable version in a `.zip` file: unzip it wherever you like and run `X-Player.exe` without installing anything.
 
 ### macOS
 
@@ -77,7 +85,7 @@ xattr -dr com.apple.quarantine /Applications/X-Player.app
 
 Then try opening it again.
 
-## Requirements
+### Requirements
 
 - **Windows**: Windows 10 or 11 (64-bit).
 - **macOS**: macOS 12 (Monterey) or later, Apple Silicon or Intel depending on the version you download.
@@ -85,7 +93,7 @@ Then try opening it again.
 
 ## Supported formats
 
-WAV, MP3, FLAC, OGG, M4A, AAC, AIFF, WMA, OPUS, AMR, AWB, DVF, M4B, M4P, MMF, MP2, MPGA, RA, RM, VOC, VOX, 8SVX and CDA.
+MP3, WAV, FLAC, OGG, M4A/AAC, AIFF, WMA, OPUS, AMR, APE and more formats supported by the audio engine.
 
 ## Keyboard shortcuts
 
@@ -93,23 +101,23 @@ WAV, MP3, FLAC, OGG, M4A, AAC, AIFF, WMA, OPUS, AMR, AWB, DVF, M4B, M4P, MMF, MP
 |---|---|
 | `Space` | Play / Pause |
 | `S` | Stop |
-| `R` | Restart the song |
-| `X` | Next |
-| `Z` | Previous |
-| `B` | Loop |
+| `R` | Record video |
+| `X` | Change waveform style |
+| `Z` | Previous track |
+| `B` | Next track |
 | `Ctrl+O` | Open a file |
-| `Ctrl+L` | Open a folder |
-| `Ctrl+D` | Open the editor |
+| `Ctrl+Shift+O` | Open a folder |
+| `Ctrl+D` | Open the metadata editor |
+| `Ctrl+L` | Focus the library search |
 | `←` / `→` | Back / forward 5 seconds |
 | `↑` / `↓` | Volume up / down |
 
 ## Quick start
 
-1. Open X-PLAYER.
-2. Click **Open folder** or drag your songs onto the window.
-3. Double-click a song in the list to play it.
-4. Wait a few seconds while the BPM, KEY and waveform are analyzed.
-5. If you want to record a video, open the recorder, choose the resolution and what you want to show, and press record.
+1. Open X-PLAYER and choose a folder with your music, or drag files onto the window.
+2. Double-click a track to play it. The waveform is drawn and the BPM and KEY are analyzed automatically.
+3. Open the panels you want (Peak, LUFS, spectrum, etc.) and arrange them to your liking.
+4. To record a video, press `R` or open the recorder, choose the resolution and the elements to show, and press record. The MP4 is saved with the audio of the track.
 
 ## Build from source
 
@@ -150,18 +158,20 @@ The macOS versions are built automatically with GitHub Actions when a version ta
 
 ```
 X-Player/
-├── xplayer/                  # Application code
-│   ├── core/                 # Player engine, BPM/KEY analysis and recorder
-│   ├── ui/                   # Interface: window, waveform and panels
-│   └── utils/                # Utilities
-├── build_tools/              # Packaging scripts and tools
+├── xplayer/              # Application code
+│   ├── core/             # Audio engine, BPM/KEY analysis, database and recorder
+│   ├── ui/               # Interface: window, waveform and panels
+│   └── utils/            # Utilities
+├── build_tools/          # Packaging scripts and PyInstaller specs
 ├── docs/
-│   └── screenshots/          # Images for this README
-├── xplayer_launcher.py       # Entry point
-├── installer.iss             # Windows installer (Inno Setup)
-├── requirements.txt          # Python dependencies
+│   └── screenshots/      # Images for this README
+├── xplayer_launcher.py   # Entry point
+├── installer.iss         # Windows installer (Inno Setup)
+├── requirements.txt      # Python dependencies
 └── README.md
 ```
+
+The analysis cache and settings are saved in the user's folder (`%APPDATA%\X-Player` on Windows and `~/Library/Application Support/X-Player` on macOS).
 
 ## Technologies
 
@@ -178,7 +188,7 @@ X-Player/
 ## Known issues
 
 - The Windows and macOS applications are not digitally signed, so the system may show warnings the first time you open them (see installation).
-- BPM and KEY analysis may be inaccurate on some songs. It can be corrected manually from the editor and is saved in the local database.
+- BPM and KEY analysis may be inaccurate on some tracks. It can be corrected manually from the editor and is saved in the local database.
 - On macOS, video recording may depend on the codecs available on the system.
 
 ## Frequently asked questions
@@ -225,16 +235,18 @@ In the Issues section on GitHub.
 
 ## From an artist for artists
 
-X-PLAYER is not a product from a big company: it is a tool made by a musician, for musicians, DJs, producers and creators who want to show their music in a different way.
+X-PLAYER is not a product from a big company: it is a tool made by a musician, for musicians, DJs, producers and creators who want to show their music in a different way. If you use it to record your videos, to look at your songs or simply to enjoy your library, it has already fulfilled its purpose.
 
-If you use it to record your videos, to look at your songs or simply to enjoy your library, it has already fulfilled its purpose. And if you have ideas to improve it, they are welcome.
+The code is open: clone it, study it, improve it and share your version. And if you have ideas to make it better, they are welcome in Issues.
 
 ## Platforms
 
-- **Windows**: ready and available in Releases (portable version and installer).
+- **Windows**: ready and available in Releases (installer and portable version).
 - **macOS**: available in Releases for Apple Silicon and Intel.
-- **Android**: in development. The reduced Android version is coming before New Year.
+- **Android**: in development, a lightweight version for phones and tablets.
 - **iOS**: a possible future version, with no dates promised.
+
+The reduced Android version is coming before New Year.
 
 ## License
 
@@ -250,7 +262,7 @@ Made by **CXB & Dark Lord Releases**.
 - Linktree: https://linktr.ee/cxbxcore
 - TikTok: https://tiktok.com/@cxbxcore
 - X: https://twitter.com/Iamcxb
-- YouTube: https://www.youtube.com/@cxbxcore
+- YouTube: https://www.youtube.com/channel/UCDb-eTr3iWKXv0ukQEW-Azg
 - Discord: https://discord.gg/AdPUXS4cKF
 
 Support the project: http://paypal.me/saul.dxsgn
