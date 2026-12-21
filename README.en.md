@@ -232,8 +232,8 @@ If you use it to record your videos, to look at your songs or simply to enjoy yo
 
 - **Windows**: ready and available in Releases (installer and portable version).
 - **macOS**: available in Releases for Apple Silicon and Intel.
-- **Android**: reduced version available in its own repository: [X-PLAYER Android](https://github.com/cxbxcore/X-PLAYER-Android).
-- **iOS**: a possible future version, with no dates promised.
+- **Android**: the mobile version today is the Android one, reduced, available in the [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile) repository.
+- **iOS**: no version yet; it will come later to that same repository, [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile), with no dates promised.
 
 
 
