@@ -1,0 +1,87 @@
+name: Build macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag para adjuntar los archivos (ej: v1.4.2)"
+        required: true
+        default: "v1.4.2"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14          # Apple Silicon (arm64)
+            arch: arm64
+          - os: macos-15-intel    # Intel (x86_64)
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+
+      - name: Crear icono .icns
+        run: |
+          mkdir -p build/icon.iconset
+          for size in 16 32 128 256 512; do
+            double=$((size * 2))
+            sips -z $size $size docs/icon.png --out build/icon.iconset/icon_${size}x${size}.png >/dev/null
+            sips -z $double $double docs/icon.png --out build/icon.iconset/icon_${size}x${size}@2x.png >/dev/null
+          done
+          iconutil -c icns build/icon.iconset -o build/X-Player.icns
+
+      - name: Compilar app con PyInstaller
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed \
+            --name "X-Player" \
+            --icon build/X-Player.icns \
+            --add-data "xplayerlogox.png:." \
+            --add-data "xplayer/ui/serato_waveform.json:xplayer/ui" \
+            --collect-all av --collect-all sounddevice \
+            xplayer_launcher.py
+          ls -la dist
+
+      - name: Empaquetar .app en ZIP
+        run: |
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent "X-Player.app" "X-Player-macOS-${{ matrix.arch }}.zip"
+          ls -la
+
+      - name: Publicar en Release
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "X-PLAYER $TAG" --notes "X-PLAYER $TAG"
+          gh release upload "$TAG" "dist/X-Player-macOS-${{ matrix.arch }}.zip" --clobber
+          echo "Subido a $TAG: X-Player-macOS-${{ matrix.arch }}.zip"
+
+      - name: Guardar como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: X-Player-macOS-${{ matrix.arch }}
+          path: dist/X-Player-macOS-${{ matrix.arch }}.zip

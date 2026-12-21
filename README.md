@@ -68,6 +68,8 @@ pantalla, listo para compartir.
 
 ## Descarga e instalación
 
+### Windows
+
 1. Descarga el instalador desde la sección **Releases** de este repositorio:
    `X-Player-Setup.exe`.
 2. Ejecútalo y sigue los pasos del asistente. Se instala en tu carpeta de usuario,
@@ -76,9 +78,21 @@ pantalla, listo para compartir.
 
 También existe la versión portable `X-Player.exe`, que no requiere instalación.
 
+### macOS
+
+1. Descarga el ZIP de tu Mac desde **Releases**:
+   `X-Player-macOS-arm64.zip` (Apple Silicon: M1, M2, M3, M4)
+   o `X-Player-macOS-x64.zip` (Mac con Intel).
+2. Descomprime el ZIP y arrastra `X-Player.app` a la carpeta **Aplicaciones**.
+3. La primera vez, haz clic derecho sobre `X-Player.app` y elige **Abrir**. Si macOS
+   lo bloquea, ejecuta una vez en Terminal:
+   `xattr -dr com.apple.quarantine /Applications/X-Player.app`
+
+La app de macOS no está firmada ni notarizada, por eso aparece el aviso de Gatekeeper.
+
 ### Requisitos
 
-- Windows 10 o 11 de 64 bits.
+- Windows 10 u 11 de 64 bits, o macOS 12 o superior (Apple Silicon o Intel).
 - Tarjeta de sonido o salida de audio activa.
 - Para compilar desde el código: Python 3.12 o superior.
 
@@ -148,6 +162,16 @@ build_tools\InnoSetup\ISCC.exe installer.iss
 
 Para subir la versión, cambia el número en `xplayer/__init__.py` y en `installer.iss`,
 compila y adjunta `dist/X-Player-Setup.exe` a un nuevo Release.
+
+### Compilar para macOS
+
+El `.app` de macOS se compila en un runner de macOS con GitHub Actions (el workflow
+`.github/workflows/build-macos.yml`). No se puede compilar desde Windows.
+
+- Se ejecuta a mano desde **Actions → Build macOS → Run workflow** (indica el tag del
+  Release, por ejemplo `v1.4.2`), o automáticamente al subir un tag `v*`.
+- Genera `X-Player-macOS-arm64.zip` (Apple Silicon) y `X-Player-macOS-x64.zip` (Intel),
+  y los adjunta al Release indicado.
 
 ## Estructura del proyecto
 
