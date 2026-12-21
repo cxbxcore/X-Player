@@ -237,8 +237,6 @@ If you use it to record your videos, to look at your songs or simply to enjoy yo
 
 The reduced Android version is coming before New Year.
 
-The Android version is a simpler, simplified player; it does not replace generic players: it has no playlist, it has no YouTube or Spotify APIs, it is entirely local and it is for practically the same thing as the PC X-PLAYER, with these differences: it has no internal recorder, because every phone can record the screen; the little meter windows cannot be resized; the spectrogram, the stereoscope, the spectrum, the oscilloscope and the waveform are there; the waveform does not change colors, it is a static Serato-style color; you cannot drag or modify the zoom much, the zoom is static, it changes from 1x to 2x and back, with a tap on the waveform; it has a repeat playback function; it detects BPM and key, and to modify them if they are not detected correctly you do a quick double tap where the key or the BPM is; it analyzes the library without saving cache to save cache, so every time a song is played you wait a few seconds while the scanning progress is shown to the right of the next-song button, it finishes scanning and that's it, the same with all songs.
-
 ## License
 
 This project is under the MIT License. See the [LICENSE](LICENSE) file for more details.
