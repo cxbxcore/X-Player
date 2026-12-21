@@ -12,6 +12,8 @@
 
 ---
 
+Soy músico, no programador. No sé programar y no tenía recursos para pagarle a un desarrollador, así que hice este programa con inteligencia artificial, como mejor pude, desde una idea que tenía hace tiempo: no quería abrir MiniMeters, Serato y OBS solo para grabar el espectro de una canción. Lo que más me importaba era reconstruir el waveform al estilo de Serato, y eso es el corazón de X-PLAYER. El resto, el estilo Rekordbox, los meters tipo MiniMeters y Mega Oscilloscope, es un plus. Los meters son genéricos, funcionan, pero no son copia exacta de nada. Es código abierto porque así debe ser. Úsalo, mejóralo, hazlo tuyo.
+
 ## Qué es X-PLAYER
 
 X-PLAYER es un reproductor de música local para Windows, con tema oscuro. Muestra el
@@ -41,10 +43,13 @@ pantalla, listo para compartir.
   la misma ventana.
 - **Grabador de video tipo screen record**: graba en MP4 con el audio incluido.
   El waveform siempre se graba; Label, Artwork y Meters se pueden activar o desactivar.
-  Resolución de 1280, 1920 o 2048 px de ancho, 30 fps.
+  Resolución de 1024, 1280, 1920 o 2048 px de ancho, 30 fps.
   El archivo se guarda como `DDMMAAAA_HH-MM.mp4` en la carpeta de Videos.
 - **Atajos rápidos** para todo: ver la tabla abajo.
 - **Instalador en español** para Windows, por usuario, sin permisos de administrador.
+- **Corrección manual de KEY y BPM** si el análisis no es exacto.
+- **Editor de grid visual** estilo Serato.
+- **Ligero**: unos 140 MB de RAM en PC.
 
 ## Capturas
 
@@ -134,7 +139,7 @@ AC3 y DTS. La decodificación usa FFmpeg a través de PyAV.
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/TU-USUARIO/X-Player.git
+git clone https://github.com/cxbxcore/X-Player.git
 cd X-Player
 
 # 2. Crear el entorno virtual e instalar dependencias
@@ -222,6 +227,19 @@ La caché de análisis se guarda en `%LOCALAPPDATA%\X-Player\cache`.
 - La app no está firmada digitalmente, así que Windows puede mostrar un aviso al abrir
   el instalador. Elige "Más información" y "Ejecutar de todas formas".
 
+## De un artista para artistas
+
+X-PLAYER está hecho de un artista para artistas. Si quieres añadirle más cosas y herramientas, clona el repo y hazlo a tu gusto. Nomás compárteme cuando lo hagas, porque quiero ver cuánto cariño y desarrollo le dan a esta idea que tuve.
+
+## Plataformas
+
+- **Windows**: disponible con instalador y portable en Releases.
+- **macOS**: disponible en Releases para Apple Silicon e Intel, sin firmar; abrir con clic derecho la primera vez.
+- **Android**: versión ligera en desarrollo, solo reproductor con waveform, estereómetro, espectro, espectrograma y osciloscopio, más KEY y BPM, sin grabador ni playlist.
+- **iOS**: todavía sin versión; un port es bienvenido.
+
+La versión de Windows estaría lista en su forma final antes de Año Nuevo.
+
 ## Licencia
 
 Publicado bajo la licencia MIT. Ver [LICENSE](LICENSE).
@@ -229,3 +247,12 @@ Publicado bajo la licencia MIT. Ver [LICENSE](LICENSE).
 ## Autor
 
 **CXB & Dark Lord Releases**
+
+- Instagram: https://instagram.com/cxb.core
+- SoundCloud: https://soundcloud.com/cxbxcore
+- Spotify: https://open.spotify.com/artist/5gcwcJitEUrfcz32kiSyIp
+- Linktree: https://linktr.ee/cxbxcore
+- TikTok: https://tiktok.com/@cxbxcore
+- X: https://twitter.com/Iamcxb
+- YouTube: https://www.youtube.com/channel/UCDb-eTr3iWKXv0ukQEW-Azg
+- Discord: https://discord.gg/AdPUXS4cKF
