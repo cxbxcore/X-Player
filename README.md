@@ -4,7 +4,7 @@
 
 <h1 align="center">X-PLAYER</h1>
 
-[English version](README.en.md)
+[English version](README.en.md) · **Versión actual: v1.5.0**
 
 <p align="center">
   Reproductor de audio local para DJ y uso en escritorio, con waveform estilo Serato,<br>
@@ -32,7 +32,7 @@ pantalla, listo para compartir.
   colores por banda (graves carmesí, medios cálidos, agudos azules y violetas) y
   paleta ajustable en `xplayer/ui/serato_waveform.json`.
 - **Grid de beats**: líneas finas y dobles, sin etiquetas, con la misma opacidad.
-- **4 estilos de waveform**: Serato, Rekordbox, Osciloscopio y MiniMeters (tecla `X`).
+- **5 estilos de waveform**: Serato, Rekordbox, Osciloscopio, MiniMeters y X WAVEFORM (tecla `X`).
 - **BORING HUMAN MODE**: 11 perfiles de color monocromatico (tecla `Z`).
 - **PIXEL HELL**: aspecto pixeleado para meters y waveform (tecla `C`).
 - **Análisis de pista**: BPM con detección de beats y KEY en notación Camelot,
@@ -88,9 +88,7 @@ También existe la versión portable `X-Player.exe`, que no requiere instalació
 
 ### macOS
 
-1. Descarga el ZIP de tu Mac desde **Releases**:
-   `X-Player-macOS-arm64.zip` (Apple Silicon: M1, M2, M3, M4)
-   o `X-Player-macOS-x64.zip` (Mac con Intel).
+1. Descarga el ZIP de macOS Intel desde [Releases](https://github.com/cxbxcore/X-Player/releases): `X-Player-macOS-x64.zip` (Mac con Intel). El release v1.5.0 trae Windows y macOS Intel; el de Apple Silicon de esta versión todavía no está en el release.
 2. Descomprime el ZIP y arrastra `X-Player.app` a la carpeta **Aplicaciones**.
 3. La primera vez, haz clic derecho sobre `X-Player.app` y elige **Abrir**. Si macOS
    lo bloquea, ejecuta una vez en Terminal:
@@ -116,7 +114,8 @@ AC3 y DTS. La decodificación usa FFmpeg a través de PyAV.
 | `Espacio` | Reproducir / Pausa |
 | `R` | Grabar / Detener video |
 | `X` | Cambiar estilo de waveform |
-| `Z` | HUMAN MODE (modos de color) |
+| `Z` | BORING HUMAN MODE (11 perfiles monocromáticos) |
+| `C` | PIXEL HELL |
 | `B` | Alternar BPM (×2 / ÷2) |
 | `←` / `→` | Retroceder / avanzar 5 segundos |
 | `Ctrl+←` / `Ctrl+→` | Pista anterior / siguiente |
@@ -279,7 +278,7 @@ X-PLAYER está hecho de un artista para artistas. Si quieres añadirle más cosa
 ## Plataformas
 
 - **Windows**: disponible con instalador y portable en Releases.
-- **macOS**: disponible en Releases para Apple Silicon e Intel, sin firmar; abrir con clic derecho la primera vez.
+- **macOS**: el release v1.5.0 trae Windows y macOS Intel; el de Apple Silicon de esta versión todavía no está en el release. Sin firmar; abrir con clic derecho la primera vez.
 - **Android**: la versión móvil hoy es la de Android, reducida, disponible en el repositorio [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile).
 - **iOS**: todavía sin versión; llegará después a ese mismo repositorio, [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile).
 
