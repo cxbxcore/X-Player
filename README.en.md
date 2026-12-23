@@ -33,7 +33,7 @@ X-PLAYER is a local music player for Windows and macOS, with a dark theme. It sh
 - **Customization**: dark and light themes, accent colors and a configurable layout of panels and sections.
 - **Update checker** on GitHub.
 
-## Bugs fixed in v1.5.0 (compared to v1.4.2)
+## Bugs fixed in v1.5.0 (compared to v1.4.2) — [release v1.5.0](https://github.com/cxbxcore/X-Player/releases/tag/v1.5.0)
 
 - **Out-of-sync video**: video and playhead now follow the actual playback and recorded audio.
 - **Freeze at the end**: the video no longer freezes on the last frame for several seconds before ending.
@@ -64,7 +64,7 @@ X-PLAYER is a local music player for Windows and macOS, with a dark theme. It sh
 
 ## Download and installation
 
-Download the macOS `.zip` file from Releases: `X-Player-macOS-x64.zip` (Intel) or `X-Player-macOS-arm64.zip` (Apple Silicon).
+**Windows:** download `X-Player-Setup.exe` (installer) or `X-Player.exe` (portable) from [Releases](https://github.com/cxbxcore/X-Player/releases), run it, and if SmartScreen appears choose **More info → Run anyway**. **macOS:** 1. Download the `.zip` for your processor from Releases: `X-Player-macOS-x64.zip` (Intel) or `X-Player-macOS-arm64.zip` (Apple Silicon).
 2. Unzip it and drag `X-Player.app` to your Applications folder.
 3. The first time, macOS may block the application because it is not signed with an Apple certificate. Right-click (or Control-click) on the app and choose **Open**, then confirm.
 4. If it still doesn't open, open Terminal and run:
@@ -97,9 +97,9 @@ MP3, WAV, FLAC, OGG, M4A/AAC, AIFF, WMA, OPUS, AMR, APE and more formats support
 | `C` | PIXEL HELL |
 | `B` | Next track |
 | `Ctrl+O` | Open a file |
-| `Ctrl+Shift+O` | Open a folder |
-| `Ctrl+D` | Open the metadata editor |
-| `Ctrl+L` | Focus the library search |
+| `Ctrl+D` | Open a folder |
+| `Ctrl+Shift+E` | Eject track |
+| `Ctrl+L` | Show or hide the playlist |
 | `←` / `→` | Back / forward 5 seconds |
 | `↑` / `↓` | Volume up / down |
 
@@ -150,19 +150,19 @@ The macOS versions are built automatically with GitHub Actions when a version ta
 ```
 X-Player/
 ├── xplayer/              # Application code
-│   ├── core/             # Audio engine, BPM/KEY analysis, database and recorder
+│   ├── audio/            # Decoder, engine, BPM/KEY analysis, DSP and metadata
 │   ├── ui/               # Interface: window, waveform and panels
-│   └── utils/            # Utilities
+│   ├── theme.py          # Dark theme and Camelot colors · __main__.py entry point
 ├── build_tools/          # Packaging scripts and PyInstaller specs
 ├── docs/
 │   └── screenshots/      # Images for this README
 ├── xplayer_launcher.py   # Entry point
 ├── installer.iss         # Windows installer (Inno Setup)
 ├── requirements.txt      # Python dependencies
-└── README.md
+└── README.md / README.en.md / CHANGELOG.md · LICENSE (MIT) · run.bat
 ```
 
-The analysis cache and settings are saved in the user's folder (`%APPDATA%\X-Player` on Windows and `~/Library/Application Support/X-Player` on macOS).
+The analysis cache and settings are saved in the user's folder (`%LOCALAPPDATA%\X-Player\cache` on Windows and `~/Library/Application Support/X-Player` on macOS).
 
 ## Technologies
 
@@ -186,7 +186,7 @@ The analysis cache and settings are saved in the user's folder (`%APPDATA%\X-Pla
 
 ### Why do Windows or Mac warn that the app is not signed? Is it safe?
 
-The application is completely safe. The warning appears because it is not digitally signed, not because there is anything bad about it.
+The warning appears because it is not digitally signed. Always download from this repository's Releases page.
 
 ### Is it free and will it stay free?
 
@@ -206,7 +206,7 @@ The instructions on how to edit them are right there. If the program doesn't det
 
 ### Will there be an Android version? And iOS?
 
-Yes, there will be an Android version, and I will look for a way to make it possible on iOS too.
+Yes, there is already an installable Android version, with reduced features, in [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile). The iOS version is in development in that same repository.
 
 ### Can I use the videos I record for my social media, even if the music is by another artist?
 
@@ -258,4 +258,4 @@ Made by **CXB & Dark Lord Releases**.
 - YouTube: https://www.youtube.com/channel/UCDb-eTr3iWKXv0ukQEW-Azg
 - Discord: https://discord.gg/AdPUXS4cKF
 
-Support the project: http://paypal.me/saul.dxsgn
+Support the project: https://paypal.me/saul.dxsgn
