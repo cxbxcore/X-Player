@@ -147,6 +147,7 @@ class MainWindow(QMainWindow):
 
         self._build_ui()
         self._build_menus()
+        self._load_settings()
 
         self.sig_loaded.connect(self._on_loaded)
         self.sig_peaks.connect(self._on_peaks)
@@ -163,6 +164,8 @@ class MainWindow(QMainWindow):
         self._rec_timer = QTimer(self)
         self._rec_timer.setTimerType(Qt.TimerType.PreciseTimer)
         self._rec_timer.timeout.connect(self._record_tick)
+        self._rec_preparing = False
+        self._rec_cancel_prep = False
 
     # ------------------------------------------------------------------ UI
     def _build_ui(self):
@@ -657,22 +660,26 @@ class MainWindow(QMainWindow):
             self.analyzer.update(pcm, int(pos * self.sr), advance=True,
                                  dt=0.016 if playing else 0.0)
             self._dirty_frames = False
-            # Durante la grabacion se actualizan los paneles cada 2 ciclos
-            # para aliviar la carga y mantener fluidez.
+                                    # Durante la grabacion se actualizan los paneles cada ciclo para
+            # que los medidores no se vean laggeados en el video.
             do_panels = True
-            if self._recorder is not None:
-                self._rec_panel_counter = getattr(self, "_rec_panel_counter", 0) + 1
-                do_panels = (self._rec_panel_counter % 2 == 0)
             if do_panels:
                 for pnl in self.panels:
                     pnl.update()
+
         self.header.set_time_text(f"{fmt_time(pos)} / {fmt_time(dur)}")
         self.lbl_time_info.setText(f"{fmt_time(pos)} / {fmt_time(dur)}")
         if not self.seekbar.dragging:
             self.seekbar.set_value(pos / dur if dur > 0 else 0.0)
             self.lbl_elapsed.setText(fmt_time(pos))
             self.lbl_total.setText(fmt_time(dur))
-        self.wave.set_playhead(pos)
+        if self._recorder is None:
+            self.wave.set_playhead(pos)
+        else:
+            try:
+                self.wave.set_playhead(getattr(self, "_rec_playhead_smooth", pos))
+            except Exception:
+                pass
         self._update_video_aspect()
 
     def _on_eof(self):
@@ -754,7 +761,7 @@ class MainWindow(QMainWindow):
     def _toggle_pixel_hell(self):
         self.pixel_hell = not self.pixel_hell
         self.wave.pixel_hell = self.pixel_hell
-        self.wave.pixel_scale = 6 if self.pixel_hell else 1
+        self.wave.pixel_scale = 4 if self.pixel_hell else 1
         self.wave.invalidate()
         for pnl in getattr(self, "panels", []):
             pnl.pixel_hell = self.pixel_hell
@@ -956,24 +963,48 @@ class MainWindow(QMainWindow):
             act.setChecked(val == self.video_resolution)
         self._update_video_aspect()
 
+    def _settings_path(self):
+        if not getattr(self, "cache_dir", None):
+            return None
+        return os.path.join(self.cache_dir, "settings.json")
+
+    def _load_settings(self):
+        p = self._settings_path()
+        if not p or not os.path.isfile(p):
+            return
+        try:
+            import json
+            with open(p, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            return
+        vd = data.get("video_dir")
+        if isinstance(vd, str) and os.path.isdir(vd):
+            self.video_dir = vd
+
+    def _save_settings(self):
+        p = self._settings_path()
+        if not p:
+            return
+        try:
+            import json
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump({"video_dir": self.video_dir}, f)
+        except Exception:
+            pass
+
     def _choose_video_dir(self):
         d = QFileDialog.getExistingDirectory(self, "Carpeta para guardar videos",
                                              self.video_dir or os.path.expanduser("~"))
         if d:
             self.video_dir = d
+            self._save_settings()
 
     def _compose_video_frame(self):
         W, H = self._video_size()
-        # Los medidores son pesados: se refrescan cada 4 fotogramas para
-        # mantener la captura a 30 fps sin congelar el video.
-        refresh_meters = (getattr(self, "_rec_meters_counter", 0) % 4 == 0) or \
-            getattr(self, "_rec_meters_src", None) is None
-        if refresh_meters:
-            try:
-                self.meter_split.repaint()
-            except Exception:
-                pass
-        self._rec_meters_counter = getattr(self, "_rec_meters_counter", 0) + 1
+        # Los medidores se capturan en cada fotograma para que no se vean
+        # a 15 fps en el video.
         pm = QPixmap(W, H)
         pm.fill(QColor("#060609"))
         p = QPainter(pm)
@@ -1003,37 +1034,102 @@ class MainWindow(QMainWindow):
                     crop = QRectF(0, (sh - sw) / 2.0, sw, sw)
                 p.drawPixmap(QRectF(x, y, side, side), src, crop)
             elif key == "meters":
-                if refresh_meters or getattr(self, "_rec_meters_src", None) is None:
-                    self._rec_meters_src = self.meter_split.grab()
+                self._rec_meters_src = self.meter_split.grab()
                 src = self._rec_meters_src
                 p.drawPixmap(QRectF(0, y, W, bh), src, QRectF(src.rect()))
             elif key == "waveform":
+                # grab() repinta el widget (pixmap cacheado + playhead); no
+                # hace falta un repaint() extra antes.
                 src = self.wave.grab()
                 p.drawPixmap(QRectF(0, y, W, bh), src, QRectF(src.rect()))
             y += bh
         p.end()
         return pm
 
+    def _prepare_recording(self):
+        """Analiza la pista al zoom actual antes de grabar. La barra de
+        progreso muestra el avance real de este analisis."""
+        from PySide6.QtWidgets import QApplication
+        # Esperar brevemente si el analisis de la pista aun no esta listo.
+        t0 = time.time()
+        while self.pcm is not None and self.analysis is None:
+            if getattr(self, "_rec_cancel_prep", False):
+                return False
+            if time.time() - t0 > 10.0:
+                break
+            QApplication.processEvents()
+            time.sleep(0.02)
+        token = self._token
+        pcm = self.pcm
+        if pcm is None or self.analysis is None:
+            QApplication.processEvents()
+            return not getattr(self, "_rec_cancel_prep", False)
+
+        def progress(frac):
+            if getattr(self, "_rec_cancel_prep", False):
+                return
+            v = int(max(0.0, min(1.0, frac)) * 100)
+            if v > self.rec_progress.value():
+                self.rec_progress.setValue(v)
+                QApplication.processEvents()
+
+        def keep_going():
+            return (not getattr(self, "_rec_cancel_prep", False)
+                    and token == self._token and self.analysis is not None
+                    and self.pcm is pcm)
+
+        try:
+            self.wave.precompute_columns(on_progress=progress,
+                                         should_continue=keep_going)
+        except Exception:
+            pass
+        if getattr(self, "_rec_cancel_prep", False):
+            return False
+        self.rec_progress.setValue(100)
+        QApplication.processEvents()
+        try:
+            self.wave.repaint()
+        except Exception:
+            pass
+        return True
+
     def toggle_record(self):
+        if getattr(self, "_rec_preparing", False):
+            self._rec_cancel_prep = True
+            return
         if self._recorder is not None:
             self._stop_recording()
             return
         if not self._video_selection():
             QMessageBox.information(
                 self, APP_NAME,
-                "Selecciona al menos una ventana para grabar: Label, Artwork, Meters o Waveform.")
+                                "Selecciona al menos una ventana para grabar: Label, Artwork, Meters o Waveform.")
             return
+
         d = (self.video_dir or os.path.expanduser("~")).strip()
+
+        if not d:
+            d = os.path.expanduser("~")
         try:
             os.makedirs(d, exist_ok=True)
         except Exception:
-            pass
+            d = os.path.expanduser("~")
+            try:
+                os.makedirs(d, exist_ok=True)
+            except Exception:
+                pass
+        if not os.path.isdir(d):
+            d = os.path.expanduser("~")
         # Nombre: ARTISTA_PISTA_DD-MM-AAAA_HH-MM-SS.mp4 (caracteres seguros).
         def _safe(s):
             s = (s or "").strip()
             for ch in '<>:"/\\|?*':
                 s = s.replace(ch, "")
+            # Eliminar caracteres de control y puntos/espacios finales (invalidos en Windows).
+            s = "".join(c for c in s if c >= " " and c not in '\\/:*?"<>|')
+            s = s.strip(". ")
             return "_".join(s.split()) or "X-Player"
+
         artist = _safe((self.meta or {}).get("artist")) if getattr(self, "meta", None) else "X-Player"
         title = _safe((self.meta or {}).get("title")) if getattr(self, "meta", None) else "track"
         if not artist or artist == "Desconocido":
@@ -1042,14 +1138,40 @@ class MainWindow(QMainWindow):
             title = "track"
         stamp = time.strftime("%d-%m-%Y_%H-%M-%S")
         name = f"{artist}_{title}_{stamp}.mp4"
-        path = os.path.join(d, name)
+        path = os.path.normpath(os.path.join(d, name))
+
         W, H = self._video_size()
         has_audio = self.pcm is not None
+        # Preparacion: analizar la pista al zoom actual antes de grabar,
+        # con la barra de progreso mostrando el avance real.
+        from PySide6.QtWidgets import QApplication
+        self._rec_cancel_prep = False
+        self._rec_preparing = True
+        self.btn_record.setIcon(QIcon(make_pixmap("stop", 30, "#ff3b4a")))
+        self.btn_record.setToolTip("Cancelar preparación")
+        self.video_status.setText("Analizando pista…")
+        self.rec_progress.show()
+        self.rec_progress.setValue(0)
+        QApplication.processEvents()
+        try:
+            ready = self._prepare_recording()
+        finally:
+            self._rec_preparing = False
+        if not ready:
+            self.rec_progress.hide()
+            self.btn_record.setIcon(QIcon(make_pixmap("record", 30, "#ff3b4a")))
+            self.btn_record.setToolTip("Grabar video")
+            self.video_status.setText("Grabación cancelada.")
+            return
+
         rec = VideoRecorder(path, W, H, fps=30, audio_sr=self.sr,
                            has_audio=has_audio)
         try:
             rec.start()
         except Exception as exc:
+            self.rec_progress.hide()
+            self.btn_record.setIcon(QIcon(make_pixmap("record", 30, "#ff3b4a")))
+            self.btn_record.setToolTip("Grabar video")
             QMessageBox.warning(self, APP_NAME,
                                 f"No se pudo iniciar la grabación:\n\n{exc}")
             return
@@ -1059,8 +1181,7 @@ class MainWindow(QMainWindow):
         self._rec_last_frame = None
         self._rec_eof = False
         # No se fuerza el zoom: la grabacion debe ser fiel a lo que se ve,
-        # incluso en el maximo de zoom. El pre-calentamiento evita el lag del
-        # primer frame.
+        # incluso en el maximo de zoom.
         try:
             self.wave.follow = True
         except Exception:
@@ -1073,7 +1194,6 @@ class MainWindow(QMainWindow):
             self._gc_was_enabled = True
         except Exception:
             self._gc_was_enabled = False
-        self.btn_record.setIcon(QIcon(make_pixmap("stop", 30, "#ff3b4a")))
         self.btn_record.setToolTip("Detener grabación de video")
         self.video_status.setText(f"Grabando… → {path}")
         self._rec_meters_counter = 0
@@ -1081,31 +1201,19 @@ class MainWindow(QMainWindow):
         self._rec_header_src = None
         self._rec_header_text = None
         self._rec_cover_src = None
-        # Pre-calentamiento con barra de progreso.
-        self.rec_progress.show()
-        self.rec_progress.setValue(0)
-        from PySide6.QtWidgets import QApplication
-        QApplication.processEvents()
-        self.rec_progress.setValue(20)
-        QApplication.processEvents()
+        # Pre-calentamiento breve de los widgets antes de capturar.
         try:
             self.wave._ensure_pix()
             self.wave.repaint()
-        except Exception:
-            pass
-        self.rec_progress.setValue(50)
-        QApplication.processEvents()
-        try:
             self.header.repaint()
             self.cover.repaint()
             self.meter_split.repaint()
         except Exception:
             pass
-        self.rec_progress.setValue(80)
-        QApplication.processEvents()
         # Posicion de audio desde la que se graba (capturada despues del
         # pre-calentamiento para evitar desfase por el render inicial).
         self._rec_audio_pos = int(self.engine.position() * self.sr) if self.pcm is not None else 0
+        self._rec_playhead_smooth = self.engine.position() if self.pcm is not None else 0.0
         if self.pcm is not None:
             n = len(self.pcm)
             self._rec_audio_pos = max(0, min(self._rec_audio_pos, n))
@@ -1121,6 +1229,15 @@ class MainWindow(QMainWindow):
 
     def _start_rec_timer(self):
         self._rec_start_time = time.time()
+        # Reajustar el origen de audio/playhead tras el pre-calentamiento,
+        # para no incluir los ~400 ms previos en el audio grabado.
+        self._rec_start_playhead = self.engine.position() if self.pcm is not None else 0.0
+        self._rec_playhead_smooth = self._rec_start_playhead
+        if self.pcm is not None:
+            n = len(self.pcm)
+            self._rec_audio_pos = max(0, min(int(self._rec_start_playhead * self.sr), n))
+        else:
+            self._rec_audio_pos = 0
         self.lbl_rec_time.setText("00:00")
         self._rec_timer.start(33)
 
@@ -1136,23 +1253,24 @@ class MainWindow(QMainWindow):
         if self.pcm is None or getattr(self, "_rec_pcm", None) is not self.pcm:
             self._stop_recording()
             return
-        # Sincronizar el playhead con la reproduccion antes de capturar el frame.
-        # Se usa un reloj de pared suavizado (para movimiento fluido a 30 fps)
-        # limitado por la posicion real del audio (para no adelantarse).
+        # La pausa no se graba: simplemente no se captura cuadro ni audio.
+        if not self.engine.playing:
+            return
+        # Sincronizar el playhead con la posicion real del audio, para que
+        # el video no se desfase del sonido.
         try:
             self.wave.follow = True
-            wall = time.time() - getattr(self, "_rec_start_time", time.time())
-            audio_start = getattr(self, "_rec_audio_start", 0) / float(self.sr)
-            playhead = audio_start + wall
-            real_pos = self.engine.position()
-            # Solo limitar si el playhead se adelanta mas de 0.1 s al audio;
-            # asi se mantiene fluido aunque el audio se retrase un poco.
-            if playhead > real_pos + 0.1:
-                playhead = real_pos + 0.1
+            playhead = self.engine.position()
             dur = self.engine.duration
             if dur and dur > 0 and playhead > dur:
                 playhead = dur
-            self.wave.set_playhead(playhead)
+            # Suavizado ligero sin adelantarse al audio.
+            prev = getattr(self, "_rec_playhead_smooth", playhead)
+            smooth = prev * 0.7 + playhead * 0.3
+            if smooth > playhead:
+                smooth = playhead
+            self._rec_playhead_smooth = smooth
+            self.wave.set_playhead(smooth)
         except Exception:
             pass
         # Contador de tiempo de grabacion.
@@ -1169,8 +1287,17 @@ class MainWindow(QMainWindow):
             w, h = img.width(), img.height()
             bpl = img.bytesPerLine()
             arr = np.frombuffer(img.constBits(), dtype=np.uint8).reshape(h, bpl)[:, :w * 3].reshape(h, w, 3)
+
             self._rec_last_frame = np.array(arr, dtype=np.uint8, copy=True)
-            rec.write_rgb(arr)
+
+            # Tiempo de video relativo al inicio de la grabacion (no al
+            # minuto de la canción), para que coincida con el audio.
+            start_ph = getattr(self, "_rec_start_playhead", 0.0)
+            pts = getattr(self, "_rec_playhead_smooth", self.engine.position()) - start_ph
+            if pts < 0:
+                pts = 0.0
+            rec.write_rgb(arr, pts)
+
             # Audio: capturar el tramo de PCM que corresponde al avance de reproduccion.
             if self.pcm is not None:
                 try:
@@ -1178,10 +1305,15 @@ class MainWindow(QMainWindow):
                     n = len(self.pcm)
                     pos = max(0, min(pos, n))
                     start = getattr(self, "_rec_audio_pos", 0)
-                    if pos > start:
-                        chunk = self.pcm[start:pos]
-                        rec.write_audio(chunk)
-                    self._rec_audio_pos = pos
+                    # Si hubo seek o un hueco grande, reiniciar el origen de audio
+                    # para no acumular un tramo incorrecto.
+                    if pos < start or (pos - start) > int(self.sr * 1.0):
+                        self._rec_audio_pos = pos
+                    else:
+                        if pos > start:
+                            chunk = self.pcm[start:pos]
+                            rec.write_audio(chunk)
+                        self._rec_audio_pos = pos
                 except Exception:
                     pass
         except Exception as exc:
@@ -1204,22 +1336,10 @@ class MainWindow(QMainWindow):
         path = self._rec_path
         frames = rec.frames if rec is not None else 0
         err = error or (rec._error if rec is not None else None)
-        # Rellenar video hasta la duracion del audio grabado para evitar
-        # que la imagen se congele varios segundos antes del final.
-        if rec is not None and getattr(self, "_rec_last_frame", None) is not None:
-            try:
-                recorded_audio = getattr(self, "_rec_audio_pos", 0) - getattr(self, "_rec_audio_start", 0)
-                fps = getattr(rec, "fps", 30)
-                if recorded_audio > 0:
-                    expected = int(round(recorded_audio / float(self.sr) * fps))
-                else:
-                    expected = rec.frames
-                padding = expected - rec.frames
-                if 0 < padding <= fps * 10:
-                    for _ in range(padding):
-                        rec.write_rgb(self._rec_last_frame)
-            except Exception:
-                pass
+                # No rellenar con el ultimo frame: evita que el video se congele
+        # varios segundos al final. La duracion del video queda determinada
+        # por los fotogramas realmente capturados.
+        pass
         if rec is not None:
             rec.close()
         self.btn_record.setIcon(QIcon(make_pixmap("record", 30, "#ff3b4a")))

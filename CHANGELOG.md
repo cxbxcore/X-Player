@@ -5,6 +5,7 @@
 - BORING HUMAN MODE con 11 perfiles monocromaticos (tecla Z).
 - PIXEL HELL pixeleado (tecla C).
 - Perfil X WAVEFORM (estilo de waveform).
+- Pre-analisis de la pista con barra de progreso antes de grabar; grabacion fluida y sincronizada en zoom minimo y maximo.
 
 ## 1.4.2
 

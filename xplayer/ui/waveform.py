@@ -240,6 +240,7 @@ class WaveformWidget(QWidget):
         self._s8_prefix = None
         self._s8_track = None
         self._s8_n = 0
+        self._col_cache = None
 
     def sizeHint(self):
         from PySide6.QtCore import QSize
@@ -259,6 +260,7 @@ class WaveformWidget(QWidget):
         self._s8_prefix = None
         self._s8_track = None
         self._s8_n = 0
+        self._col_cache = None
         self.invalidate()
 
     def invalidate(self):
@@ -278,6 +280,8 @@ class WaveformWidget(QWidget):
         z = min(max(1.0, z), self.max_zoom())
         old_span = self.duration / self.zoom
         anchor_t = self.view_start + anchor_frac * old_span
+        if abs(z - self.zoom) > 1e-9:
+            self._col_cache = None
         self.zoom = z
         span = self.duration / z
         if z <= 1.0001:
@@ -300,6 +304,8 @@ class WaveformWidget(QWidget):
     def set_style(self, style):
         if style not in ("serato", "rekordbox", "oscilloscope", "minimeters", "x_waveform"):
             return
+        if style != self.waveform_style:
+            self._col_cache = None
         self.waveform_style = style
         self.invalidate()
 
@@ -327,18 +333,186 @@ class WaveformWidget(QWidget):
                 self.invalidate()
         self.update()
 
-    # ------------------------------------------------------------------ render
+        # ------------------------------------------------------------------ render
     def resizeEvent(self, ev):
         self._dirty = True
         super().resizeEvent(ev)
+
+    # ------------------------------------------------------------------ analisis previo
+    def _amps_from_edges(self, edges, a, span, ncol_ref=None):
+        """Picos L/R por columna a partir de los bordes de tiempo (muestras).
+        ncol_ref es el ancho de la vista completa (no del bloque) para elegir
+        la misma resolucion de picos que el render normal."""
+        sr = self.sr
+        n = len(self.pcm)
+        ncol = max(1, int(ncol_ref) if ncol_ref else (len(edges) - 1))
+        if (span * sr) / ncol / PEAK_BLOCK < 4.0:
+            # Muestras crudas: max(|L|), max(|R|) por columna
+            idx0 = np.clip(np.floor(edges[:-1]).astype(np.int64), 0, n - 1)
+            i0 = int(idx0[0])
+            i1 = int(min(n, int(idx0[-1]) + 2))
+            sub = self.pcm[i0:i1]
+            ch = np.empty((len(sub), 4), np.float32)
+            ch[:, 0] = sub[:, 0]
+            ch[:, 1] = -sub[:, 0]
+            ch[:, 2] = sub[:, 1]
+            ch[:, 3] = -sub[:, 1]
+            st = np.clip(idx0 - i0, 0, len(sub) - 1)
+            res = np.maximum.reduceat(ch, st, axis=0)
+            amp_l = res[:, 0]
+            amp_r = res[:, 2]
+        else:
+            bpc = (span * sr) / ncol / PEAK_BLOCK
+            lv_i = int(np.clip(np.floor(np.log2(max(bpc, 1.0))), 0, len(a.levels) - 1))
+            lv = a.levels[lv_i]
+            blen = PEAK_BLOCK * (1 << lv_i)
+            m = len(lv)
+            st = np.clip(np.floor(edges[:-1] / blen).astype(np.int64), 0, m - 1)
+            lo = np.minimum.reduceat(lv, st, axis=0)
+            hi = np.maximum.reduceat(lv, st, axis=0)
+            amp_l = np.maximum(np.abs(lo[:, 0]), np.abs(hi[:, 1]))
+            amp_r = np.maximum(np.abs(lo[:, 2]), np.abs(hi[:, 3]))
+        return np.clip(amp_l, 0.0, 1.2), np.clip(amp_r, 0.0, 1.2)
+
+    def _colors_for_mids(self, a, edges, amp_l, amp_r, style=None):
+        """Color RGB por columna segun el estilo de waveform."""
+        if style is None:
+            style = self.waveform_style
+        W = max(1, len(edges) - 1)
+        mids = (edges[:-1] + edges[1:]) * 0.5
+        if style in ("serato", "rekordbox", "oscilloscope", "minimeters", "x_waveform"):
+            if style == "minimeters":
+                # Color map por volumen (estilo MiniMeters Color Map).
+                ampm = np.clip(np.maximum(amp_l, amp_r), 0.0, 1.0)
+                idx = np.clip((np.sqrt(ampm) * 255.0), 0, 255).astype(np.int32)
+                cmap = make_colormap(HEAT_STOPS, 256)
+                return cmap[idx]
+            if len(a.bands):
+                if style in ("serato", "x_waveform"):
+                    b8 = getattr(a, "bands8", None)
+                    if b8 is not None and len(b8) > 1 and b8.shape[1] == 8:
+                        # Color por columna de pantalla con las 8 bandas de
+                        # Serato DJ Pro 2 (sin suavizado temporal).
+                        if self._s8_prefix is None or self._s8_track is not a or self._s8_n != len(b8):
+                            f8 = b8.astype(np.float32)
+                            pref = np.zeros((len(f8) + 1, 8), np.float32)
+                            np.cumsum(f8, axis=0, out=pref[1:])
+                            self._s8_prefix = pref
+                            self._s8_track = a
+                            self._s8_n = len(f8)
+                        pref = self._s8_prefix
+                        nfr = self._s8_n
+                        halfw = BAND8_NFFT * 0.5
+                        f0 = np.floor((edges[:-1] - halfw) / BAND8_HOP).astype(np.int64)
+                        f1 = np.ceil((edges[1:] - halfw) / BAND8_HOP).astype(np.int64)
+                        f0 = np.clip(f0, 0, nfr - 1)
+                        f1 = np.clip(f1, 0, nfr)
+                        f1 = np.maximum(f1, f0 + 1)
+                        bandcol = (pref[f1] - pref[f0]) / (f1 - f0)[:, None].astype(np.float32)
+                        if SERATO_COLOR_MODEL == "serato2_8_bandas":
+                            return _serato2_band_colors(bandcol)
+                        return _serato_classic_colors_from_bands8(bandcol)
+                    if self._serato_cols is None:
+                        self._serato_cols = _serato_band_colors(a.bands)
+                    ci = np.clip((mids / COARSE_HOP).astype(np.int32), 0, len(self._serato_cols) - 1)
+                    return self._serato_cols[ci]
+                ci = np.clip((mids / COARSE_HOP).astype(np.int32), 0, len(a.bands) - 1)
+                wts = a.bands[ci].astype(np.float32) ** 1.25
+                wts[:, 2] *= 1.25
+                wts = wts / np.maximum(wts.sum(axis=1, keepdims=True), 1e-6)
+                pal = WAVE_PALETTE.copy()
+                if style == "rekordbox":
+                    pal[1] = np.array([120, 245, 90], np.float32)
+                elif style == "oscilloscope":
+                    pal[0] = np.array([255, 90, 70], np.float32)
+                    pal[1] = np.array([255, 220, 90], np.float32)
+                    pal[2] = np.array([90, 180, 255], np.float32)
+                return np.clip(wts @ pal, 0, 255).astype(np.uint8)
+            return np.tile(np.array([[70, 140, 255]], np.uint8), (W, 1))
+        return np.tile(np.array([[200, 200, 210]], np.uint8), (W, 1))
+
+    def _column_cache_for(self, a, W):
+        c = getattr(self, "_col_cache", None)
+        if not c:
+            return None
+        if (c["analysis"] is not a or c["pcm"] is not self.pcm
+                or c["style"] != self.waveform_style or c["sr"] != self.sr
+                or c["width"] != W
+                or abs(c["zoom"] - self.zoom) > 1e-6 * max(1.0, self.zoom)):
+            self._col_cache = None
+            return None
+        return c
+
+    _MAX_CACHE_COLS = 6000000
+
+    def precompute_columns(self, on_progress=None, should_continue=None):
+        """Analiza la pista al zoom actual: calcula picos y color por columna
+        para toda la cancion una sola vez. Permite que la grabacion sea fluida
+        tanto con el zoom al maximo como al minimo."""
+        a = self.analysis
+        pcm = self.pcm
+        if a is None or pcm is None or self.duration <= 0:
+            return False
+        w_px = self.width()
+        if w_px <= 0:
+            return False
+        dpr = self.devicePixelRatioF()
+        W = max(1, int(round(w_px * dpr)))
+        zoom = self.zoom
+        style = self.waveform_style
+        span = self.duration / zoom
+        dt = span / float(W)
+        if dt <= 0:
+            return False
+        ncols = max(1, int(np.ceil(self.duration / dt - 1e-9)))
+        j_start, j_end = 0, ncols
+        if ncols > self._MAX_CACHE_COLS:
+            j_start = max(0, min(int(self.view_start / dt), ncols - self._MAX_CACHE_COLS))
+            j_end = j_start + self._MAX_CACHE_COLS
+        total = j_end - j_start
+        camp_l = np.zeros(total, np.float32)
+        camp_r = np.zeros(total, np.float32)
+        ccol = np.zeros((total, 3), np.uint8)
+        sr = self.sr
+        chunk = 32768 if total > 65536 else max(1, total // 8)
+        done = 0
+        while done < total:
+            if should_continue is not None and not should_continue():
+                return False
+            n = min(chunk, total - done)
+            g0 = j_start + done
+            g1 = g0 + n
+            edges = np.linspace(g0 * dt * sr, g1 * dt * sr, n + 1)
+            al, ar = self._amps_from_edges(edges, a, span, ncol_ref=W)
+            cc = self._colors_for_mids(a, edges, al, ar, style=style)
+            camp_l[done:done + n] = al
+            camp_r[done:done + n] = ar
+            ccol[done:done + n] = cc
+            done += n
+            if on_progress is not None:
+                on_progress(done / float(total))
+        if (self.analysis is not a or self.pcm is not pcm
+                or self.waveform_style != style
+                or abs(self.zoom - zoom) > 1e-6 * max(1.0, zoom)
+                or self.width() != w_px):
+            self._col_cache = None
+            return True
+        self._col_cache = {
+            "analysis": a, "pcm": pcm, "style": style, "sr": self.sr,
+            "zoom": zoom, "width": W, "dt": dt,
+            "start": j_start, "end": j_end,
+            "amp_l": camp_l, "amp_r": camp_r, "color": ccol,
+        }
+        self._dirty = True
+        self.update()
+        return True
 
     def _ensure_pix(self):
         if self._pix is not None and not self._dirty:
             return
         dpr = self.devicePixelRatioF()
-        px_scale = max(1, int(getattr(self, "pixel_scale", 1) or 1))
-        W = max(1, int(round(self.width() * dpr / px_scale)))
-        H = max(1, int(round(self.height() * dpr / px_scale)))
+        W = max(1, int(round(self.width() * dpr)))
+        H = max(1, int(round(self.height() * dpr)))
         arr = np.zeros((H, W, 3), np.uint8)
         if getattr(self, "pixel_hell", False):
             mode = 1
@@ -371,39 +545,28 @@ class WaveformWidget(QWidget):
             yc = top + avail // 2
             half = max(1, min(yc - top, H - gap - yc) - int(round(4 * dpr)))
             span = self.duration / self.zoom
-            edges = np.linspace(self.view_start * sr, (self.view_start + span) * sr, W + 1)
-            n = len(self.pcm)
             gain = 1.25
-
-            if (span * sr) / W / PEAK_BLOCK < 4.0:
-                # Muestras crudas: max(|L|), max(|R|) por columna
-                idx0 = np.clip(np.floor(edges[:-1]).astype(np.int64), 0, n - 1)
-                i0 = int(idx0[0])
-                i1 = int(min(n, idx0[-1] + 2))
-                sub = self.pcm[i0:i1]
-                ch = np.empty((len(sub), 4), np.float32)
-                ch[:, 0] = sub[:, 0]
-                ch[:, 1] = -sub[:, 0]
-                ch[:, 2] = sub[:, 1]
-                ch[:, 3] = -sub[:, 1]
-                st = np.clip(idx0 - i0, 0, len(sub) - 1)
-                res = np.maximum.reduceat(ch, st, axis=0)
-                amp_l = res[:, 0]
-                amp_r = res[:, 2]
-            else:
-                bpc = (span * sr) / W / PEAK_BLOCK
-                lv_i = int(np.clip(np.floor(np.log2(max(bpc, 1.0))), 0, len(a.levels) - 1))
-                lv = a.levels[lv_i]
-                blen = PEAK_BLOCK * (1 << lv_i)
-                m = len(lv)
-                st = np.clip(np.floor(edges[:-1] / blen).astype(np.int64), 0, m - 1)
-                lo = np.minimum.reduceat(lv, st, axis=0)
-                hi = np.maximum.reduceat(lv, st, axis=0)
-                amp_l = np.maximum(np.abs(lo[:, 0]), np.abs(hi[:, 1]))
-                amp_r = np.maximum(np.abs(lo[:, 2]), np.abs(hi[:, 3]))
-
-            amp_l = np.clip(amp_l, 0.0, 1.2)
-            amp_r = np.clip(amp_r, 0.0, 1.2)
+            amp_l = amp_r = None
+            col = None
+            cache = self._column_cache_for(a, W)
+            if cache is not None:
+                dt = cache["dt"]
+                cs, ce = cache["start"], cache["end"]
+                j0 = int(round(self.view_start / dt))
+                if j0 < cs:
+                    j0 = cs
+                if j0 + W > ce:
+                    j0 = ce - W
+                if cs <= j0 and j0 + W <= ce:
+                    rel = j0 - cs
+                    amp_l = cache["amp_l"][rel:rel + W]
+                    amp_r = cache["amp_r"][rel:rel + W]
+                    col = cache["color"][rel:rel + W]
+            if col is None:
+                edges = np.linspace(self.view_start * sr,
+                                     (self.view_start + span) * sr, W + 1)
+                amp_l, amp_r = self._amps_from_edges(edges, a, span, ncol_ref=W)
+                col = self._colors_for_mids(a, edges, amp_l, amp_r)
 
             if self.waveform_style == "x_waveform":
                 cur_peak = float(np.max(np.concatenate([amp_l, amp_r]))) if amp_l.size else 0.0
@@ -413,74 +576,17 @@ class WaveformWidget(QWidget):
                 amp_l = np.clip(amp_l * auto_gain, 0.0, 1.2)
                 amp_r = np.clip(amp_r * auto_gain, 0.0, 1.2)
 
-            mids = (edges[:-1] + edges[1:]) * 0.5
-            if self.waveform_style in ("serato", "rekordbox", "oscilloscope", "minimeters", "x_waveform"):
-                if self.waveform_style == "minimeters":
-                    # Color map por volumen (estilo MiniMeters Color Map).
-                    ampm = np.clip(np.maximum(amp_l, amp_r), 0.0, 1.0)
-                    idx = np.clip((np.sqrt(ampm) * 255.0), 0, 255).astype(np.int32)
-                    cmap = make_colormap(HEAT_STOPS, 256)
-                    col = cmap[idx]
-                elif len(a.bands):
-                    if self.waveform_style in ("serato", "x_waveform"):
-                        b8 = getattr(a, "bands8", None)
-                        if b8 is not None and len(b8) > 1 and b8.shape[1] == 8:
-                            # Color por columna de pantalla con las 8 bandas de
-                            # Serato DJ Pro 2 (sin suavizado temporal).
-                            if self._s8_prefix is None or self._s8_track is not a or self._s8_n != len(b8):
-                                f8 = b8.astype(np.float32)
-                                pref = np.zeros((len(f8) + 1, 8), np.float32)
-                                np.cumsum(f8, axis=0, out=pref[1:])
-                                self._s8_prefix = pref
-                                self._s8_track = a
-                                self._s8_n = len(f8)
-                            pref = self._s8_prefix
-                            nfr = self._s8_n
-                            halfw = BAND8_NFFT * 0.5
-                            f0 = np.floor((edges[:-1] - halfw) / BAND8_HOP).astype(np.int64)
-                            f1 = np.ceil((edges[1:] - halfw) / BAND8_HOP).astype(np.int64)
-                            f0 = np.clip(f0, 0, nfr - 1)
-                            f1 = np.clip(f1, 0, nfr)
-                            f1 = np.maximum(f1, f0 + 1)
-                            bandcol = (pref[f1] - pref[f0]) / (f1 - f0)[:, None].astype(np.float32)
-                            if SERATO_COLOR_MODEL == "serato2_8_bandas":
-                                col = _serato2_band_colors(bandcol)
-                            else:
-                                col = _serato_classic_colors_from_bands8(bandcol)
-                        else:
-                            if self._serato_cols is None:
-                                self._serato_cols = _serato_band_colors(a.bands)
-                            ci = np.clip((mids / COARSE_HOP).astype(np.int32), 0, len(self._serato_cols) - 1)
-                            col = self._serato_cols[ci]
-                    else:
-                        ci = np.clip((mids / COARSE_HOP).astype(np.int32), 0, len(a.bands) - 1)
-                        wts = a.bands[ci].astype(np.float32) ** 1.25
-                        wts[:, 2] *= 1.25
-                        wts = wts / np.maximum(wts.sum(axis=1, keepdims=True), 1e-6)
-                        pal = WAVE_PALETTE.copy()
-                        if self.waveform_style == "rekordbox":
-                            pal[1] = np.array([120, 245, 90], np.float32)
-                        elif self.waveform_style == "oscilloscope":
-                            pal[0] = np.array([255, 90, 70], np.float32)
-                            pal[1] = np.array([255, 220, 90], np.float32)
-                            pal[2] = np.array([90, 180, 255], np.float32)
-                        col = np.clip(wts @ pal, 0, 255).astype(np.uint8)
-                else:
-                    col = np.tile(np.array([[70, 140, 255]], np.uint8), (W, 1))
-            else:
-                col = np.tile(np.array([[200, 200, 210]], np.uint8), (W, 1))
+            if mode == 2:
+                col = np.full((W, 3), 0, dtype=np.uint8)
+            elif mode in HUMAN_COLORS:
+                c = HUMAN_COLORS[mode]
+                col = np.tile(np.array([c], dtype=np.uint8), (W, 1))
+            elif mode != 0:
+                col = np.full((W, 3), 255, dtype=np.uint8)
 
-            if mode != 0:
-                if mode == 2:
-                    col = np.full((W, 3), 0, dtype=np.uint8)
-                elif mode in HUMAN_COLORS:
-                    c = HUMAN_COLORS[mode]
-                    col = np.tile(np.array([c], dtype=np.uint8), (W, 1))
-                else:
-                    col = np.full((W, 3), 255, dtype=np.uint8)
-            y_off = np.arange(top, H)[:, None]
-            al = (amp_l * half * gain)[None, :]
-            ar = (amp_r * half * gain)[None, :]
+            y_off = np.arange(top, H, dtype=np.float32)[:, None]
+            al = (amp_l.astype(np.float32) * np.float32(half * gain))[None, :]
+            ar = (amp_r.astype(np.float32) * np.float32(half * gain))[None, :]
             yc_r = yc + gap
             mask_l = (y_off >= (yc - al)) & (y_off < yc) & (al > 0.05)
             mask_r = (y_off >= yc_r) & (y_off < (yc_r + ar)) & (ar > 0.05)
@@ -510,6 +616,16 @@ class WaveformWidget(QWidget):
             ycl = top + max(1, H - top) // 2
             p.drawLine(0, ycl, W, ycl)
         p.end()
+        # Pixel Hell: pixelar el waveform renderizado a resolucion completa,
+        # sin cambiar su tamano final.
+        if getattr(self, "pixel_hell", False):
+            scale = 6
+            small_w = max(1, W // scale)
+            small_h = max(1, H // scale)
+            small = pm.scaled(small_w, small_h, Qt.AspectRatioMode.IgnoreAspectRatio,
+                              Qt.TransformationMode.FastTransformation)
+            pm = small.scaled(W, H, Qt.AspectRatioMode.IgnoreAspectRatio,
+                              Qt.TransformationMode.FastTransformation)
         pm.setDevicePixelRatio(dpr)
         self._pix = pm
         self._dirty = False
@@ -549,19 +665,18 @@ class WaveformWidget(QWidget):
     def paintEvent(self, ev):
         self._ensure_pix()
         p = QPainter(self)
-        if getattr(self, "pixel_scale", 1) and self.pixel_scale > 1 and self._pix is not None:
-            p.setRenderHint(QPainter.SmoothPixmapTransform, False)
-            p.drawPixmap(self.rect(), self._pix)
-        else:
-            p.drawPixmap(0, 0, self._pix)
+        p.drawPixmap(0, 0, self._pix)
         mode = 1 if getattr(self, "pixel_hell", False) else getattr(self, "human_mode", 0)
         ink = QColor(0, 0, 0) if mode == 2 else QColor(255, 255, 255)
         if getattr(self, "pixel_hell", False):
             ink = QColor(255, 255, 255)
         if self.waveform_style == "x_waveform":
-            ph_col = QColor("#00FF00")
+            # Playhead blanco y delgado (estilo Serato), sin brillo grueso.
+            ph_col = QColor(255, 255, 255)
+            thin_only = True
         else:
             ph_col = QColor(255, 45, 149)
+            thin_only = False
         if self.analysis is None or self.duration <= 0:
             p.setPen(QColor("#55556a"))
             f = QFont(self.font())
@@ -577,12 +692,14 @@ class WaveformWidget(QWidget):
         xp = (self.playhead - self.view_start) / span * w
         if -3.0 <= xp <= w + 3.0:
             p.setRenderHint(QPainter.Antialiasing, True)
-            p.setPen(QPen(ph_col, 6))
-            p.drawLine(QPointF(xp, 0), QPointF(xp, h))
-            p.setPen(QPen(ink, 1.6))
+            if not thin_only:
+                p.setPen(QPen(ph_col, 6))
+                p.drawLine(QPointF(xp, 0), QPointF(xp, h))
+            line_col = QColor(255, 255, 255) if thin_only else ink
+            p.setPen(QPen(line_col, 1.6))
             p.drawLine(QPointF(xp, 0), QPointF(xp, h))
             p.setPen(Qt.NoPen)
-            p.setBrush(ink)
+            p.setBrush(line_col)
             p.drawPolygon(QPolygonF([QPointF(xp - 5, 0), QPointF(xp + 5, 0), QPointF(xp, 8)]))
         p.end()
 

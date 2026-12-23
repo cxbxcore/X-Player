@@ -5,7 +5,7 @@ divisores (QSplitter) de la ventana principal."""
 import numpy as np
 from PySide6.QtCore import Qt, QRectF, QPointF
 from PySide6.QtGui import (QColor, QFont, QImage, QLinearGradient, QPainter,
-                           QPainterPath, QPen, QPolygonF)
+                           QPainterPath, QPen, QPolygonF, QPixmap)
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 PANEL_BG = (8, 8, 13)

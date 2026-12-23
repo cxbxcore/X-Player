@@ -22,6 +22,9 @@ class VideoRecorder:
         self._astream = None
         self._frames = 0
         self._audio_samples = 0
+        self._last_video_sec = -1.0
+        self._last_pkt_pts = -1
+        self._last_pkt_dts = -1
         self._error = None
         self._q = queue.Queue()
         self._worker = None
@@ -32,7 +35,18 @@ class VideoRecorder:
         # Video
         vstream = container.add_stream("libx264", rate=self.fps)
         try:
-            vstream.cctx.options = {"preset": "veryfast", "crf": "20"}
+            from fractions import Fraction
+            vstream.time_base = Fraction(1, self.fps)
+            vstream.cctx.time_base = vstream.time_base
+        except Exception:
+            pass
+        try:
+            vstream.cctx.options = {"preset": "veryfast", "crf": "20", "bf": "0"}
+        except Exception:
+            pass
+        try:
+            vstream.cctx.bframes = 0
+            vstream.cctx.max_b_frames = 0
         except Exception:
             pass
         vc = vstream.cctx
@@ -56,6 +70,9 @@ class VideoRecorder:
         self._astream = astream
         self._frames = 0
         self._audio_samples = 0
+        self._last_video_sec = -1.0
+        self._last_pkt_pts = -1
+        self._last_pkt_dts = -1
         self._worker = threading.Thread(target=self._run, daemon=True)
         self._worker.start()
 
@@ -65,11 +82,11 @@ class VideoRecorder:
                 item = self._q.get()
                 if item is None:
                     break
-                kind, data = item
+                kind = item[0]
                 if kind == "video":
-                    self._encode_video(data)
+                    self._encode_video(item[1], item[2])
                 elif kind == "audio":
-                    self._encode_audio(data)
+                    self._encode_audio(item[1])
         except Exception as exc:
             self._error = str(exc)
         # Flush y cierre en el hilo de trabajo.
@@ -92,7 +109,7 @@ class VideoRecorder:
             pass
         self._container = None
 
-    def _encode_video(self, arr):
+    def _encode_video(self, arr, pts=None):
         if self._container is None or self._error:
             return
         arr = np.ascontiguousarray(arr, dtype=np.uint8)
@@ -103,7 +120,44 @@ class VideoRecorder:
             out[:h, :w] = arr[:h, :w]
             arr = out
         frame = av.VideoFrame.from_ndarray(arr, format="rgb24")
+        from fractions import Fraction
+        if pts is None:
+            sec = self._frames / float(self.fps)
+        else:
+            sec = max(float(pts), 0.0)
+        # Monotonicidad en segundos.
+        last = getattr(self, "_last_video_sec", -1.0)
+        if sec <= last:
+            sec = last + (1.0 / float(self.fps))
+        self._last_video_sec = sec
+        tb = self._vstream.time_base
+        if not tb or float(tb) == 0.0:
+            tb = Fraction(1, self.fps)
+        pts = int(round(sec / float(tb)))
+        # Monotonicidad estricta en unidades de salida.
+        if getattr(self, "_last_tb", None) != tb:
+            self._last_pts = -1
+            self._last_tb = tb
+        if pts <= getattr(self, "_last_pts", -1):
+            pts = getattr(self, "_last_pts", -1) + 1
+        self._last_pts = pts
+        frame.time_base = tb
+        frame.pts = pts
         for pkt in self._vstream.encode(frame):
+            last_pts = getattr(self, "_last_pkt_pts", -1)
+            last_dts = getattr(self, "_last_pkt_dts", -1)
+            if pkt.pts is None:
+                pkt.pts = last_pts + 1
+            if pkt.dts is None:
+                pkt.dts = pkt.pts
+            if pkt.pts <= last_pts:
+                pkt.pts = last_pts + 1
+            if pkt.dts <= last_dts:
+                pkt.dts = pkt.pts
+            if pkt.dts > pkt.pts:
+                pkt.dts = pkt.pts
+            self._last_pkt_pts = pkt.pts
+            self._last_pkt_dts = pkt.dts
             self._container.mux(pkt)
         self._frames += 1
 
@@ -132,11 +186,11 @@ class VideoRecorder:
             self._container.mux(pkt)
         self._audio_samples += samples.shape[1]
 
-    def write_rgb(self, arr):
+    def write_rgb(self, arr, pts=None):
         if self._closed or self._error:
             return
         try:
-            self._q.put(("video", np.array(arr, dtype=np.uint8, copy=True)))
+            self._q.put(("video", np.array(arr, dtype=np.uint8, copy=True), pts))
         except Exception as exc:
             self._error = str(exc)
 
