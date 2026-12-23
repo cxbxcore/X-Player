@@ -20,7 +20,7 @@ X-PLAYER is a local music player for Windows and macOS, with a dark theme. It sh
 
 ## Features
 
-- **Serato-style waveform** in five styles: Serato, Rekordbox, Oscilloscope, MiniMeters and X WAVEFORM, with zoom, beatgrid and hotcues.
+- **Serato-style waveform** in five styles: Serato, Rekordbox, Oscilloscope, MiniMeters and [X WAVEFORM](https://github.com/cxbxcore/X-WAVEFORM) — the color profile included in X-PLAYER from that separate VST plugin by the same author — with zoom, beatgrid and hotcues.
 - **Automatic BPM and KEY (Camelot) analysis**, with manual editing and a local database so the analysis is not repeated.
 - **HUMAN MODE** to move the BPM, KEY and beatgrid freely, like a DJ program.
 - **BORING HUMAN MODE**: 11 monochrome profiles (key `Z`).
