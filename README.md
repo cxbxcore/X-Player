@@ -33,15 +33,15 @@ pantalla, listo para compartir.
   paleta ajustable en `xplayer/ui/serato_waveform.json`.
 - **Grid de beats**: líneas finas y dobles, sin etiquetas, con la misma opacidad.
 - **5 estilos de waveform**: Serato, Rekordbox, Osciloscopio, MiniMeters y [X WAVEFORM](https://github.com/cxbxcore/X-WAVEFORM) (tecla `X`), el perfil de color incluido en X-PLAYER de ese plugin VST aparte del mismo autor.
-- **BORING HUMAN MODE**: 11 perfiles de color monocromatico (tecla `Z`).
+- **BORING HUMAN MODE**: 11 perfiles de color monocromático (tecla `Z`).
 - **PIXEL HELL**: aspecto pixeleado para meters y waveform (tecla `C`).
 - **Análisis de pista**: BPM con detección de beats y KEY en notación Camelot,
   en un hilo aparte y con caché en disco para abrir rápido la próxima vez.
-- **Paneles tipo MiniMeters**: espectrograma, osciloscopio, espectro y estéreo metro.
+- **Paneles tipo MiniMeters**: espectrograma, osciloscopio, espectro y medidor estéreo.
   Se pueden activar o desactivar desde el menú **Ver**.
 - **Metadatos y portada**: lee etiquetas del archivo. Si un MP3 no tiene portada,
   muestra el logo de X-PLAYER.
-- **Lista de reproducción**: agrega archivos o una carpeta completa (`Ctrl+L`).
+- **Lista de reproducción**: agrega archivos (`Ctrl+O`) o una carpeta completa (`Ctrl+D`); se muestra u oculta con `Ctrl+L`.
 - **Instancia única**: si X-PLAYER ya está abierto y abres otra canción, se carga en
   la misma ventana.
 - **Grabador de video tipo screen record**: graba en MP4 con el audio incluido.
@@ -54,7 +54,7 @@ pantalla, listo para compartir.
 - **Editor de grid visual** estilo Serato.
 - **Ligero**: unos 140 MB de RAM en PC.
 
-## Errores corregidos en la v1.5.0 (frente a la v1.4.2)
+## Errores corregidos en la v1.5.0 (frente a la v1.4.2) — [release v1.5.0](https://github.com/cxbxcore/X-Player/releases/tag/v1.5.0)
 
 - **Video desincronizado**: el video y el playhead ahora siguen la reproducción real y el audio grabado.
 - **Congelamiento al final**: el video ya no congela la imagen durante varios segundos antes de terminar.
@@ -99,7 +99,7 @@ También existe la versión portable `X-Player.exe`, que no requiere instalació
 
 ### macOS
 
-1. Descarga el ZIP de macOS Intel desde [Releases](https://github.com/cxbxcore/X-Player/releases): `X-Player-macOS-x64.zip` (Mac con Intel) o `X-Player-macOS-arm64.zip` (Apple Silicon).
+1. Descarga el ZIP según tu procesador desde [Releases](https://github.com/cxbxcore/X-Player/releases): `X-Player-macOS-x64.zip` (Mac con Intel) o `X-Player-macOS-arm64.zip` (Apple Silicon).
 2. Descomprime el ZIP y arrastra `X-Player.app` a la carpeta **Aplicaciones**.
 3. La primera vez, haz clic derecho sobre `X-Player.app` y elige **Abrir**. Si macOS
    lo bloquea, ejecuta una vez en Terminal:
@@ -187,7 +187,7 @@ El `.app` de macOS se compila en un runner de macOS con GitHub Actions (el workf
 `.github/workflows/build-macos.yml`). No se puede compilar desde Windows.
 
 - Se ejecuta a mano desde **Actions → Build macOS → Run workflow** (indica el tag del
-  Release, por ejemplo `v1.4.2`), o automáticamente al subir un tag `v*`.
+  Release, por ejemplo `v1.5.0`), o automáticamente al subir un tag `v*`.
 - Genera `X-Player-macOS-arm64.zip` (Apple Silicon) y `X-Player-macOS-x64.zip` (Intel),
   y los adjunta al Release indicado.
 
@@ -217,10 +217,10 @@ X-Player/
 ├─ build_tools/            Utilidades para crear icono e instalar Inno Setup
 ├─ installer.iss           Script del instalador Inno Setup
 ├─ xplayer_launcher.py     Punto de entrada para PyInstaller
-└─ requirements.txt        Dependencias de Python
+├─ requirements.txt        Dependencias de Python · run.bat                 · README.md / README.en.md / CHANGELOG.md · LICENSE (MIT)
 ```
 
-La caché de análisis se guarda en `%LOCALAPPDATA%\X-Player\cache`.
+La caché de análisis se guarda en `%LOCALAPPDATA%\X-Player\cache` en Windows y en `~/Library/Caches/X-Player/` en macOS.
 
 ## Tecnologías
 
@@ -244,7 +244,7 @@ La caché de análisis se guarda en `%LOCALAPPDATA%\X-Player\cache`.
 
 ### ¿Por qué Windows o Mac avisan que la app no está firmada? ¿Es segura?
 
-La aplicación es completamente segura. El aviso aparece porque no está firmada digitalmente, no porque tenga algo malo.
+El aviso aparece porque no está firmada digitalmente; descarga siempre desde Releases de este repositorio, no porque tenga algo malo.
 
 ### ¿Es gratis y va a seguir siendo gratis?
 
@@ -264,7 +264,7 @@ Ahí están las instrucciones de cómo editarlos. Si el programa no detecta bien
 
 ### ¿Va a haber versión de Android? ¿Y de iOS?
 
-Sí, va a haber versión de Android, y voy a ver la forma de hacer que sea posible también en iOS.
+Sí, ya hay una versión Android instalable, con funciones reducidas, en [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile). La versión iOS está en desarrollo en ese mismo repositorio.
 
 ### ¿Puedo usar los videos que grabo para mis redes, aunque la música sea de otro artista?
 
@@ -288,7 +288,7 @@ X-PLAYER está hecho de un artista para artistas. Si quieres añadirle más cosa
 
 ## Plataformas
 
-- **Windows**: disponible con instalador y portable en Releases.
+- **Windows**: v1.5.0 disponible con instalador y portable en Releases.
 - **macOS**: disponible para Intel y Apple Silicon en Releases (v1.5.0). Sin firmar; abrir con clic derecho la primera vez.
 - **Android**: la versión móvil hoy es la de Android, reducida, disponible en el repositorio [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile).
 - **iOS**: todavía sin versión; llegará después a ese mismo repositorio, [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile).
@@ -314,4 +314,4 @@ Publicado bajo la licencia MIT. Ver [LICENSE](LICENSE).
 - YouTube: https://www.youtube.com/channel/UCDb-eTr3iWKXv0ukQEW-Azg
 - Discord: https://discord.gg/AdPUXS4cKF
 
-Apoya el proyecto: http://paypal.me/saul.dxsgn
+Apoya el proyecto: https://paypal.me/saul.dxsgn
