@@ -2,21 +2,21 @@
 
 ## 1.5.0
 
-- BORING HUMAN MODE con 11 perfiles monocromaticos (tecla Z).
+- BORING HUMAN MODE con 11 perfiles monocromáticos (tecla Z).
 - PIXEL HELL pixeleado (tecla C).
 - Perfil X WAVEFORM (estilo de waveform).
-- Pre-analisis de la pista con barra de progreso antes de grabar; grabacion fluida y sincronizada en zoom minimo y maximo.
+- Pre-análisis de la pista con barra de progreso antes de grabar; grabación fluida y sincronizada en zoom mínimo y máximo.
 
 ### Errores corregidos
 
-- Grabacion sincronizada con el audio y el playhead siguiendo la reproduccion real.
+- Grabación sincronizada con el audio y el playhead siguiendo la reproducción real.
 - Sin congelamiento del video al final.
 - Corregido el error `Invalid argument ... returned 22` al escribir el MP4.
 - Meters sin lag en el video.
 - Audio y playhead sin desfase por el pre-calentamiento.
-- Nombres de archivo limpios de caracteres invalidos en Windows.
-- La grabacion se detiene sola al terminar la pista.
-- Grabacion fluida en zoom minimo y maximo mediante pre-analisis con barra de progreso.
+- Nombres de archivo limpios de caracteres inválidos en Windows.
+- La grabación se detiene sola al terminar la pista.
+- Grabación fluida en zoom extremo: la pista se pre-analiza antes de grabar con una barra de progreso (zoom mínimo y máximo).
 
 ## 1.4.2
 
