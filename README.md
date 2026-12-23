@@ -32,7 +32,7 @@ pantalla, listo para compartir.
   colores por banda (graves carmesí, medios cálidos, agudos azules y violetas) y
   paleta ajustable en `xplayer/ui/serato_waveform.json`.
 - **Grid de beats**: líneas finas y dobles, sin etiquetas, con la misma opacidad.
-- **5 estilos de waveform**: Serato, Rekordbox, Osciloscopio, MiniMeters y X WAVEFORM (tecla `X`).
+- **5 estilos de waveform**: Serato, Rekordbox, Osciloscopio, MiniMeters y [X WAVEFORM](https://github.com/cxbxcore/X-WAVEFORM) (tecla `X`), el perfil de color incluido en X-PLAYER de ese plugin VST aparte del mismo autor.
 - **BORING HUMAN MODE**: 11 perfiles de color monocromatico (tecla `Z`).
 - **PIXEL HELL**: aspecto pixeleado para meters y waveform (tecla `C`).
 - **Análisis de pista**: BPM con detección de beats y KEY en notación Camelot,
