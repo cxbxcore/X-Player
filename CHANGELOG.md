@@ -7,6 +7,17 @@
 - Perfil X WAVEFORM (estilo de waveform).
 - Pre-analisis de la pista con barra de progreso antes de grabar; grabacion fluida y sincronizada en zoom minimo y maximo.
 
+### Errores corregidos
+
+- Grabacion sincronizada con el audio y el playhead siguiendo la reproduccion real.
+- Sin congelamiento del video al final.
+- Corregido el error `Invalid argument ... returned 22` al escribir el MP4.
+- Meters sin lag en el video.
+- Audio y playhead sin desfase por el pre-calentamiento.
+- Nombres de archivo limpios de caracteres invalidos en Windows.
+- La grabacion se detiene sola al terminar la pista.
+- Grabacion fluida en zoom minimo y maximo mediante pre-analisis con barra de progreso.
+
 ## 1.4.2
 
 - Graves en rojo carmesí más intenso (peso de graves en la saturación).

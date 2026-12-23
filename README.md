@@ -54,6 +54,17 @@ pantalla, listo para compartir.
 - **Editor de grid visual** estilo Serato.
 - **Ligero**: unos 140 MB de RAM en PC.
 
+## Errores corregidos en la v1.5.0 (frente a la v1.4.2)
+
+- **Video desincronizado**: el video y el playhead ahora siguen la reproducción real y el audio grabado.
+- **Congelamiento al final**: el video ya no congela la imagen durante varios segundos antes de terminar.
+- **Error al escribir el MP4**: corregido el fallo `Invalid argument ... returned 22` de FFmpeg/PyAV causado por marcas de tiempo no válidas.
+- **Lag en los meters**: los paneles se actualizan en cada ciclo, sin saltos en el video.
+- **Grabación en zoom extremo**: el waveform ya no se recalcula en cada fotograma; la pista se pre-analiza antes de grabar con una barra de progreso (zoom mínimo y máximo).
+- **Desfase por el pre-calentamiento**: el audio y el playhead se reajustan al empezar la grabación real.
+- **Nombres de archivo inválidos en Windows**: se eliminan caracteres de control y puntos o espacios finales del nombre del video.
+- **Fin de pista**: la grabación se detiene sola al terminar la canción, sin cuadros extra congelados.
+
 ## Capturas
 
 ![Vista principal de X-PLAYER](docs/screenshots/main.png)
@@ -88,7 +99,7 @@ También existe la versión portable `X-Player.exe`, que no requiere instalació
 
 ### macOS
 
-1. Descarga el ZIP de macOS Intel desde [Releases](https://github.com/cxbxcore/X-Player/releases): `X-Player-macOS-x64.zip` (Mac con Intel). El release v1.5.0 trae Windows y macOS Intel; el de Apple Silicon de esta versión todavía no está en el release.
+1. Descarga el ZIP de macOS Intel desde [Releases](https://github.com/cxbxcore/X-Player/releases): `X-Player-macOS-x64.zip` (Mac con Intel) o `X-Player-macOS-arm64.zip` (Apple Silicon).
 2. Descomprime el ZIP y arrastra `X-Player.app` a la carpeta **Aplicaciones**.
 3. La primera vez, haz clic derecho sobre `X-Player.app` y elige **Abrir**. Si macOS
    lo bloquea, ejecuta una vez en Terminal:
@@ -278,7 +289,7 @@ X-PLAYER está hecho de un artista para artistas. Si quieres añadirle más cosa
 ## Plataformas
 
 - **Windows**: disponible con instalador y portable en Releases.
-- **macOS**: el release v1.5.0 trae Windows y macOS Intel; el de Apple Silicon de esta versión todavía no está en el release. Sin firmar; abrir con clic derecho la primera vez.
+- **macOS**: disponible para Intel y Apple Silicon en Releases (v1.5.0). Sin firmar; abrir con clic derecho la primera vez.
 - **Android**: la versión móvil hoy es la de Android, reducida, disponible en el repositorio [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile).
 - **iOS**: todavía sin versión; llegará después a ese mismo repositorio, [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile).
 

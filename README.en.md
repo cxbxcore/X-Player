@@ -33,6 +33,17 @@ X-PLAYER is a local music player for Windows and macOS, with a dark theme. It sh
 - **Customization**: dark and light themes, accent colors and a configurable layout of panels and sections.
 - **Update checker** on GitHub.
 
+## Bugs fixed in v1.5.0 (compared to v1.4.2)
+
+- **Out-of-sync video**: video and playhead now follow the actual playback and recorded audio.
+- **Freeze at the end**: the video no longer freezes on the last frame for several seconds before ending.
+- **MP4 writing error**: fixed the FFmpeg/PyAV `Invalid argument ... returned 22` error caused by invalid timestamps.
+- **Lagging meters**: panels now update on every cycle, with no jumps in the video.
+- **Recording at extreme zoom**: the waveform is no longer rebuilt on every frame; the track is pre-analyzed before recording with a progress bar (minimum and maximum zoom).
+- **Warm-up offset**: audio and playhead are re-aligned when real recording starts.
+- **Invalid Windows filenames**: control characters and trailing dots or spaces are removed from the video name.
+- **End of track**: recording stops by itself when the song ends, with no extra frozen frames.
+
 ## Screenshots
 
 | Classic waveform | Red waveform |
@@ -53,7 +64,7 @@ X-PLAYER is a local music player for Windows and macOS, with a dark theme. It sh
 
 ## Download and installation
 
-Download the macOS Intel `.zip` file (`x64`) from Releases. The v1.5.0 release includes Windows and macOS Intel; the Apple Silicon build of this version is not in the release yet.
+Download the macOS `.zip` file from Releases: `X-Player-macOS-x64.zip` (Intel) or `X-Player-macOS-arm64.zip` (Apple Silicon).
 2. Unzip it and drag `X-Player.app` to your Applications folder.
 3. The first time, macOS may block the application because it is not signed with an Apple certificate. Right-click (or Control-click) on the app and choose **Open**, then confirm.
 4. If it still doesn't open, open Terminal and run:
@@ -222,7 +233,7 @@ If you use it to record your videos, to look at your songs or simply to enjoy yo
 ## Platforms
 
 - **Windows**: ready and available in Releases (installer and portable version).
-- **macOS**: the v1.5.0 release includes Windows and macOS Intel; the Apple Silicon build of this version is not in the release yet.
+- **macOS**: available for Intel and Apple Silicon in Releases (v1.5.0).
 - **Android**: the mobile version today is the Android one, reduced, available in the [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile) repository.
 - **iOS**: no version yet; it will come later to that same repository, [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile), with no dates promised.
 
