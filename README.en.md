@@ -4,7 +4,7 @@
 
 <h1 align="center">X-PLAYER</h1>
 
-[Versión en español](README.md)
+[Versión en español](README.md) · **Current version: v1.5.0**
 
 <p align="center">
   <strong>Local audio player with a Serato-style waveform, BPM, Camelot KEY, MiniMeters-style panels and a video recorder with audio. For Windows and macOS.</strong>
@@ -20,11 +20,13 @@ X-PLAYER is a local music player for Windows and macOS, with a dark theme. It sh
 
 ## Features
 
-- **Serato-style waveform** in four styles: classic, red, violet and minimalist, with zoom, beatgrid and hotcues.
+- **Serato-style waveform** in five styles: Serato, Rekordbox, Oscilloscope, MiniMeters and X WAVEFORM, with zoom, beatgrid and hotcues.
 - **Automatic BPM and KEY (Camelot) analysis**, with manual editing and a local database so the analysis is not repeated.
 - **HUMAN MODE** to move the BPM, KEY and beatgrid freely, like a DJ program.
+- **BORING HUMAN MODE**: 11 monochrome profiles (key `Z`).
+- **PIXEL HELL**: pixelated visual mode (key `C`).
 - **MiniMeters-style panels**: Peak, RMS, LUFS, spectrum, spectrogram, stereo width, goniometer and correlation, in floating panels.
-- **Video recorder with audio**: record the waveform, the label, the artwork and the meters in MP4 with sound. Resolution of 1280, 1920 or 2048 px wide, 30 fps. The waveform is always recorded; Label, Artwork and Meters can be turned on or off.
+- **Video recorder with audio**: record the waveform, the label, the artwork and the meters in MP4 with sound. Recordings are saved as `ARTISTA_PISTA_DD-MM-AAAA_HH-MM-SS.mp4`. Resolution of 1280, 1920 or 2048 px wide, 30 fps. The waveform is always recorded; Label, Artwork and Meters can be turned on or off.
 - **Library** with folder browsing, search, drag and drop, album artwork and metadata.
 - **Cues and hotcues**: cue points and 8 colored hotcues per track.
 - **Pitch control** from 0.5x to 2x, with or without pitch lock.
@@ -51,19 +53,7 @@ X-PLAYER is a local music player for Windows and macOS, with a dark theme. It sh
 
 ## Download and installation
 
-Download the latest version from the [Releases](https://github.com/cxbxcore/X-Player/releases) section.
-
-### Windows
-
-1. Download `X-Player-Setup.exe` from Releases.
-2. Run the installer and follow the steps. It installs like any program, with shortcuts on the Desktop and in the Start menu.
-3. If Windows shows the SmartScreen warning because the application is not digitally signed, click **More info** and then **Run anyway**.
-
-There is also a portable version in a `.zip` file: unzip it wherever you like and run `X-Player.exe` without installing anything.
-
-### macOS
-
-1. Download the `.zip` file for your Mac from Releases: `arm64` for Apple Silicon (M1, M2, M3...) or `x64` for Intel.
+Download the macOS Intel `.zip` file (`x64`) from Releases. The v1.5.0 release includes Windows and macOS Intel; the Apple Silicon build of this version is not in the release yet.
 2. Unzip it and drag `X-Player.app` to your Applications folder.
 3. The first time, macOS may block the application because it is not signed with an Apple certificate. Right-click (or Control-click) on the app and choose **Open**, then confirm.
 4. If it still doesn't open, open Terminal and run:
@@ -92,7 +82,8 @@ MP3, WAV, FLAC, OGG, M4A/AAC, AIFF, WMA, OPUS, AMR, APE and more formats support
 | `S` | Stop |
 | `R` | Record video |
 | `X` | Change waveform style |
-| `Z` | Previous track |
+| `Z` | BORING HUMAN MODE (11 monochrome profiles) |
+| `C` | PIXEL HELL |
 | `B` | Next track |
 | `Ctrl+O` | Open a file |
 | `Ctrl+Shift+O` | Open a folder |
@@ -231,7 +222,7 @@ If you use it to record your videos, to look at your songs or simply to enjoy yo
 ## Platforms
 
 - **Windows**: ready and available in Releases (installer and portable version).
-- **macOS**: available in Releases for Apple Silicon and Intel.
+- **macOS**: the v1.5.0 release includes Windows and macOS Intel; the Apple Silicon build of this version is not in the release yet.
 - **Android**: the mobile version today is the Android one, reduced, available in the [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile) repository.
 - **iOS**: no version yet; it will come later to that same repository, [X-PLAYER-Mobile](https://github.com/cxbxcore/X-PLAYER-Mobile), with no dates promised.
 
