@@ -192,6 +192,18 @@ def _serato_classic_colors_from_bands8(b8):
     return _classic_serato_colors(w)
 
 
+HUMAN_COLORS = {
+    3: (183, 0, 7),
+    4: (17, 238, 0),
+    5: (10, 0, 255),
+    6: (159, 235, 238),
+    7: (255, 0, 244),
+    8: (238, 225, 0),
+    9: (255, 162, 19),
+    10: (159, 235, 238),
+}
+
+
 class WaveformWidget(QWidget):
     seekRequested = Signal(float)
 
@@ -218,9 +230,12 @@ class WaveformWidget(QWidget):
         self._pan_view = 0.0
         self._pan_moved = False
         self._hover_x = None
-        self.waveform_style = "serato"  # serato | rekordbox | oscilloscope
+        self.waveform_style = "serato"  # serato | rekordbox | oscilloscope | minimeters | x_waveform
         self._nudge_step_beats = 0.125
         self.human_mode = 0
+        self.pixel_hell = False
+        self.pixel_scale = 1
+        self._x_agc_peak = 0.0
         self._serato_cols = None
         self._s8_prefix = None
         self._s8_track = None
@@ -283,7 +298,7 @@ class WaveformWidget(QWidget):
         self.set_zoom(1.0, 0.5)
 
     def set_style(self, style):
-        if style not in ("serato", "rekordbox", "oscilloscope", "minimeters"):
+        if style not in ("serato", "rekordbox", "oscilloscope", "minimeters", "x_waveform"):
             return
         self.waveform_style = style
         self.invalidate()
@@ -303,7 +318,11 @@ class WaveformWidget(QWidget):
             # el waveform se mueva bajo el playhead.
             desired = self.playhead - span * 0.38
             new_start = min(max(0.0, desired), max(0.0, self.duration - span))
-            if abs(new_start - self.view_start) > 1e-6:
+            # Solo regenerar el pixmap si la vista cambia mas de un pixel;
+            # cambios sub-pixel no se notan y evitan regeneracion cada frame
+            # (causa del lag, incluso en maximo zoom).
+            pix_threshold = span / max(1.0, float(self.width()))
+            if abs(new_start - self.view_start) > pix_threshold:
                 self.view_start = new_start
                 self.invalidate()
         self.update()
@@ -317,17 +336,21 @@ class WaveformWidget(QWidget):
         if self._pix is not None and not self._dirty:
             return
         dpr = self.devicePixelRatioF()
-        W = max(1, int(round(self.width() * dpr)))
-        H = max(1, int(round(self.height() * dpr)))
+        px_scale = max(1, int(getattr(self, "pixel_scale", 1) or 1))
+        W = max(1, int(round(self.width() * dpr / px_scale)))
+        H = max(1, int(round(self.height() * dpr / px_scale)))
         arr = np.zeros((H, W, 3), np.uint8)
-        mode = getattr(self, "human_mode", 0)
-        if mode == 1:
-            base = np.array([0.0, 0.0, 0.0], np.float32)
-            grad = np.ones((H, 1, 1), dtype=np.float32)
-        elif mode == 2:
+        if getattr(self, "pixel_hell", False):
+            mode = 1
+        else:
+            mode = getattr(self, "human_mode", 0)
+        if mode == 2:
             base = np.array([255.0, 255.0, 255.0], np.float32)
             grad = np.ones((H, 1, 1), dtype=np.float32)
-        elif self.waveform_style == "serato":
+        elif mode != 0:
+            base = np.array([0.0, 0.0, 0.0], np.float32)
+            grad = np.ones((H, 1, 1), dtype=np.float32)
+        elif self.waveform_style in ("serato", "x_waveform"):
             # Fondo de Serato segun el JSON (negro puro).
             base = SERATO_BG
             grad = np.ones((H, 1, 1), dtype=np.float32)
@@ -382,8 +405,16 @@ class WaveformWidget(QWidget):
             amp_l = np.clip(amp_l, 0.0, 1.2)
             amp_r = np.clip(amp_r, 0.0, 1.2)
 
+            if self.waveform_style == "x_waveform":
+                cur_peak = float(np.max(np.concatenate([amp_l, amp_r]))) if amp_l.size else 0.0
+                self._x_agc_peak = max(self._x_agc_peak * 0.99, cur_peak)
+                agc_peak = max(self._x_agc_peak, 1e-4)
+                auto_gain = 0.95 / agc_peak
+                amp_l = np.clip(amp_l * auto_gain, 0.0, 1.2)
+                amp_r = np.clip(amp_r * auto_gain, 0.0, 1.2)
+
             mids = (edges[:-1] + edges[1:]) * 0.5
-            if self.waveform_style in ("serato", "rekordbox", "oscilloscope", "minimeters"):
+            if self.waveform_style in ("serato", "rekordbox", "oscilloscope", "minimeters", "x_waveform"):
                 if self.waveform_style == "minimeters":
                     # Color map por volumen (estilo MiniMeters Color Map).
                     ampm = np.clip(np.maximum(amp_l, amp_r), 0.0, 1.0)
@@ -391,7 +422,7 @@ class WaveformWidget(QWidget):
                     cmap = make_colormap(HEAT_STOPS, 256)
                     col = cmap[idx]
                 elif len(a.bands):
-                    if self.waveform_style == "serato":
+                    if self.waveform_style in ("serato", "x_waveform"):
                         b8 = getattr(a, "bands8", None)
                         if b8 is not None and len(b8) > 1 and b8.shape[1] == 8:
                             # Color por columna de pantalla con las 8 bandas de
@@ -440,8 +471,13 @@ class WaveformWidget(QWidget):
                 col = np.tile(np.array([[200, 200, 210]], np.uint8), (W, 1))
 
             if mode != 0:
-                val = 255 if mode == 1 else 0
-                col = np.full((W, 3), val, dtype=np.uint8)
+                if mode == 2:
+                    col = np.full((W, 3), 0, dtype=np.uint8)
+                elif mode in HUMAN_COLORS:
+                    c = HUMAN_COLORS[mode]
+                    col = np.tile(np.array([c], dtype=np.uint8), (W, 1))
+                else:
+                    col = np.full((W, 3), 255, dtype=np.uint8)
             y_off = np.arange(top, H)[:, None]
             al = (amp_l * half * gain)[None, :]
             ar = (amp_r * half * gain)[None, :]
@@ -452,7 +488,7 @@ class WaveformWidget(QWidget):
             if mask.any():
                 region = arr[top:H]
                 bcol = np.broadcast_to(col[None, :, :], (avail, W, 3))
-                if self.waveform_style == "serato" and mode == 0:
+                if self.waveform_style in ("serato", "x_waveform") and mode == 0:
                     # Brillo tipo Serato: maximo en el centro del canal y algo
                     # mas apagado hacia las puntas (gamma visual del waveform).
                     dl = np.clip((yc - y_off) / np.maximum(al, 1e-6), 0.0, 1.0)
@@ -479,7 +515,7 @@ class WaveformWidget(QWidget):
         self._dirty = False
 
     def _paint_beats(self, p, a, W, H, top, strip_h, span, dpr):
-        mode = getattr(self, "human_mode", 0)
+        mode = 1 if getattr(self, "pixel_hell", False) else getattr(self, "human_mode", 0)
         beats = a.beats
         if beats is None or len(beats) == 0:
             return
@@ -513,9 +549,19 @@ class WaveformWidget(QWidget):
     def paintEvent(self, ev):
         self._ensure_pix()
         p = QPainter(self)
-        p.drawPixmap(0, 0, self._pix)
-        mode = getattr(self, "human_mode", 0)
+        if getattr(self, "pixel_scale", 1) and self.pixel_scale > 1 and self._pix is not None:
+            p.setRenderHint(QPainter.SmoothPixmapTransform, False)
+            p.drawPixmap(self.rect(), self._pix)
+        else:
+            p.drawPixmap(0, 0, self._pix)
+        mode = 1 if getattr(self, "pixel_hell", False) else getattr(self, "human_mode", 0)
         ink = QColor(0, 0, 0) if mode == 2 else QColor(255, 255, 255)
+        if getattr(self, "pixel_hell", False):
+            ink = QColor(255, 255, 255)
+        if self.waveform_style == "x_waveform":
+            ph_col = QColor("#00FF00")
+        else:
+            ph_col = QColor(255, 45, 149)
         if self.analysis is None or self.duration <= 0:
             p.setPen(QColor("#55556a"))
             f = QFont(self.font())
@@ -531,7 +577,7 @@ class WaveformWidget(QWidget):
         xp = (self.playhead - self.view_start) / span * w
         if -3.0 <= xp <= w + 3.0:
             p.setRenderHint(QPainter.Antialiasing, True)
-            p.setPen(QPen(QColor(255, 45, 149, 70), 6))
+            p.setPen(QPen(ph_col, 6))
             p.drawLine(QPointF(xp, 0), QPointF(xp, h))
             p.setPen(QPen(ink, 1.6))
             p.drawLine(QPointF(xp, 0), QPointF(xp, h))

@@ -1,6 +1,6 @@
 ; Instalador de X-PLAYER (Inno Setup)
 #define MyAppName "X-PLAYER"
-#define MyAppVersion "1.4.2"
+#define MyAppVersion "1.5.0"
 #define MyAppPublisher "CXB & Dark Lord Releases"
 #define MyAppExeName "X-Player.exe"
 

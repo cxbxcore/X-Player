@@ -1,5 +1,11 @@
 # Cambios de X-PLAYER
 
+## 1.5.0
+
+- BORING HUMAN MODE con 11 perfiles monocromaticos (tecla Z).
+- PIXEL HELL pixeleado (tecla C).
+- Perfil X WAVEFORM (estilo de waveform).
+
 ## 1.4.2
 
 - Graves en rojo carmesí más intenso (peso de graves en la saturación).
@@ -31,7 +37,7 @@
 
 - Grabador de video MP4 con audio (tecla R).
 - Menú Video con resolución hasta 2K y selección de Label, Artwork, Meters y Waveform.
-- Nombre de archivo `DDMMAAAA_HH-MM.mp4`.
+- Nombre de archivo `ARTISTA_PISTA_DD-MM-AAAA_HH-MM-SS.mp4`.
 - Instancia única: un segundo archivo se abre en la misma ventana.
 - Logo de X-PLAYER cuando un MP3 no tiene portada.
 

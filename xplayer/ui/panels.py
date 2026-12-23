@@ -11,11 +11,23 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 PANEL_BG = (8, 8, 13)
 
 
+HUMAN_COLORS = {
+    3: (183, 0, 7),
+    4: (17, 238, 0),
+    5: (10, 0, 255),
+    6: (159, 235, 238),
+    7: (255, 0, 244),
+    8: (238, 225, 0),
+    9: (255, 162, 19),
+    10: (159, 235, 238),
+}
+
 class MeterPanel(QWidget):
     def __init__(self, analyzer, parent=None):
         super().__init__(parent)
         self.analyzer = analyzer
         self.human_mode = 0
+        self.pixel_hell = False
         self.setMinimumWidth(90)
         self.setMinimumHeight(80)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -27,17 +39,54 @@ class MeterPanel(QWidget):
     def content_rect(self):
         return QRectF(0.0, 0.0, max(1.0, float(self.width())), max(1.0, float(self.height())))
 
-    def paintEvent(self, ev):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing, True)
-        w, h = float(self.width()), float(self.height())
+    def _eff_mode(self):
+        if getattr(self, "pixel_hell", False):
+            return 1
+        return getattr(self, "human_mode", 0)
+
+    def _bg_color(self):
+        if getattr(self, "pixel_hell", False):
+            return (0, 0, 0)
+        mode = getattr(self, "human_mode", 0)
+        if mode == 2:
+            return (255, 255, 255)
+        return (0, 0, 0) if mode != 0 else PANEL_BG
+
+    def _ink_color(self):
+        if getattr(self, "pixel_hell", False):
+            return (255, 255, 255)
         mode = getattr(self, "human_mode", 0)
         if mode == 1:
-            bg = (0, 0, 0)
-        elif mode == 2:
-            bg = (255, 255, 255)
-        else:
-            bg = PANEL_BG
+            return (255, 255, 255)
+        if mode == 2:
+            return (0, 0, 0)
+        if mode in HUMAN_COLORS:
+            return HUMAN_COLORS[mode]
+        return (255, 255, 255)
+
+    def paintEvent(self, ev):
+        w, h = self.width(), self.height()
+        bg = self._bg_color()
+        if getattr(self, "pixel_hell", False):
+            scale = 6
+            sw = max(1, w // scale)
+            sh = max(1, h // scale)
+            off = QPixmap(sw, sh)
+            off.fill(QColor(*bg))
+            pp = QPainter(off)
+            pp.setRenderHint(QPainter.Antialiasing, False)
+            cr = QRectF(0.0, 0.0, float(sw), float(sh))
+            pp.setClipRect(cr)
+            if self.analyzer.last_pos is not None:
+                self.paint_content(pp, cr)
+            pp.end()
+            p = QPainter(self)
+            p.setRenderHint(QPainter.SmoothPixmapTransform, False)
+            p.drawPixmap(self.rect(), off)
+            p.end()
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
         p.fillRect(self.rect(), QColor(*bg))
         cr = self.content_rect()
         p.save()
@@ -56,13 +105,14 @@ class OscilloscopePanel(MeterPanel):
         w, h = cr.width(), cr.height()
         cy = cr.center().y()
         half = h * 0.44
-        mode = getattr(self, "human_mode", 0)
-        if mode == 1:
-            grid_col = QColor(255, 255, 255, 20)
-            line_col = QColor(255, 255, 255)
-        elif mode == 2:
+        mode = self._eff_mode()
+        if mode == 2:
             grid_col = QColor(0, 0, 0, 20)
             line_col = QColor(0, 0, 0)
+        elif mode != 0:
+            c = self._ink_color()
+            grid_col = QColor(*c, 20)
+            line_col = QColor(*c)
         else:
             grid_col = QColor(255, 255, 255, 14)
             line_col = None
@@ -111,7 +161,7 @@ class SpectrumPanel(MeterPanel):
 
     def paint_content(self, p, cr):
         w, h = cr.width(), cr.height()
-        mode = getattr(self, "human_mode", 0)
+        mode = self._eff_mode()
         db = self.analyzer.spec_disp
         pk = self.analyzer.spec_peak
         nb = len(db)
@@ -122,10 +172,11 @@ class SpectrumPanel(MeterPanel):
         v = np.clip((db - floor_db) * scale, 0.0, 1.0)
         vp = np.clip((pk - floor_db) * scale, 0.0, 1.0)
 
-        if mode == 1:
-            gcol = QColor(255, 255, 255, 14)
-        elif mode == 2:
+        if mode == 2:
             gcol = QColor(0, 0, 0, 14)
+        elif mode != 0:
+            c = self._ink_color()
+            gcol = QColor(*c, 14)
         else:
             gcol = QColor(255, 255, 255, 10)
         p.setPen(QPen(gcol, 1))
@@ -176,14 +227,14 @@ class SpectrumPanel(MeterPanel):
                 p.setPen(pen)
                 p.drawPath(top_path)
         else:
-            ink = QColor(255, 255, 255) if mode == 1 else QColor(0, 0, 0)
-            p.fillRect(cr, QColor(ink.red(), ink.green(), ink.blue(), 30))
+            c = self._ink_color()
+            p.fillRect(cr, QColor(*c, 30))
         p.restore()
 
         p.setBrush(Qt.NoBrush)
         if mode != 0:
-            ink = QColor(255, 255, 255) if mode == 1 else QColor(0, 0, 0)
-            p.setPen(QPen(ink, 1.8, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+            c = self._ink_color()
+            p.setPen(QPen(QColor(*c), 1.8, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
             p.drawPath(top_path)
         else:
             hgrad = QLinearGradient(0.0, cr.bottom(), 0.0, cr.top())
@@ -203,10 +254,11 @@ class SpectrumPanel(MeterPanel):
         peak_path.moveTo(float(xs[0]), float(yp[0]))
         for i in range(1, npts):
             peak_path.lineTo(float(xs[i]), float(yp[i]))
-        if mode == 1:
-            pk_col = QColor(255, 255, 255, 120)
-        elif mode == 2:
+        if mode == 2:
             pk_col = QColor(0, 0, 0, 120)
+        elif mode != 0:
+            c = self._ink_color()
+            pk_col = QColor(*c, 120)
         else:
             pk_col = QColor(255, 255, 255, 120)
         p.setPen(QPen(pk_col, 1.2, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
@@ -219,7 +271,7 @@ class SpectrogramPanel(MeterPanel):
         dpr = self.devicePixelRatioF()
         px_w = int(max(8, min(self.analyzer.spec_cap, round(w * dpr))))
         arr = self.analyzer.spectrogram_rgb(px_w)
-        mode = getattr(self, "human_mode", 0)
+        mode = self._eff_mode()
         if mode != 0:
             lum = (0.299 * arr[:, :, 0].astype(np.float32)
                    + 0.587 * arr[:, :, 1].astype(np.float32)
@@ -227,7 +279,15 @@ class SpectrogramPanel(MeterPanel):
             if mode == 2:
                 lum = 255.0 - lum
             lum = np.clip(lum, 0, 255).astype(np.uint8)
-            arr = np.ascontiguousarray(np.stack([lum, lum, lum], axis=-1))
+            if mode == 2 or mode == 1 or mode not in HUMAN_COLORS:
+                arr = np.ascontiguousarray(np.stack([lum, lum, lum], axis=-1))
+            else:
+                c = HUMAN_COLORS[mode]
+                out = np.empty((lum.shape[0], lum.shape[1], 3), dtype=np.uint8)
+                out[:, :, 0] = (lum.astype(np.float32) * c[0] / 255.0).astype(np.uint8)
+                out[:, :, 1] = (lum.astype(np.float32) * c[1] / 255.0).astype(np.uint8)
+                out[:, :, 2] = (lum.astype(np.float32) * c[2] / 255.0).astype(np.uint8)
+                arr = np.ascontiguousarray(out)
         Hh, Ww, _ = arr.shape
         img = QImage(arr.tobytes(), Ww, Hh, Ww * 3, QImage.Format_RGB888)
         p.setRenderHint(QPainter.SmoothPixmapTransform, True)
@@ -236,13 +296,12 @@ class SpectrogramPanel(MeterPanel):
 
 class StereometerPanel(MeterPanel):
     def paint_content(self, p, cr):
-        mode = getattr(self, "human_mode", 0)
-        ic = (0, 0, 0) if mode == 2 else (255, 255, 255)
+        mode = self._eff_mode()
+        ic = self._ink_color()
         side = min(cr.width(), cr.height())
         cx = cr.center().x()
         cy = cr.center().y()
         arr = self.analyzer.stereo_rgb()
-        mode = getattr(self, "human_mode", 0)
         if mode != 0:
             lum = (0.299 * arr[:, :, 0].astype(np.float32)
                    + 0.587 * arr[:, :, 1].astype(np.float32)
@@ -250,7 +309,16 @@ class StereometerPanel(MeterPanel):
             if mode == 2:
                 lum = 255.0 - lum
             lum = np.clip(lum, 0, 255).astype(np.uint8)
-            arr = np.ascontiguousarray(np.stack([lum, lum, lum], axis=-1))
+            if mode == 2 or mode == 1 or mode not in HUMAN_COLORS:
+                arr = np.ascontiguousarray(np.stack([lum, lum, lum], axis=-1))
+            else:
+                c = HUMAN_COLORS[mode]
+                out = np.empty((lum.shape[0], lum.shape[1], 3), dtype=np.uint8)
+                out[:, :, 0] = (lum.astype(np.float32) * c[0] / 255.0).astype(np.uint8)
+                out[:, :, 1] = (lum.astype(np.float32) * c[1] / 255.0).astype(np.uint8)
+                out[:, :, 2] = (lum.astype(np.float32) * c[2] / 255.0).astype(np.uint8)
+                arr = np.ascontiguousarray(out)
+                ic = c
         S = arr.shape[0]
         img = QImage(arr.tobytes(), S, S, S * 3, QImage.Format_RGB888)
         p.setRenderHint(QPainter.SmoothPixmapTransform, True)

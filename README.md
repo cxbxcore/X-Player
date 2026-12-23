@@ -33,7 +33,8 @@ pantalla, listo para compartir.
   paleta ajustable en `xplayer/ui/serato_waveform.json`.
 - **Grid de beats**: líneas finas y dobles, sin etiquetas, con la misma opacidad.
 - **4 estilos de waveform**: Serato, Rekordbox, Osciloscopio y MiniMeters (tecla `X`).
-- **HUMAN MODE**: 3 modos de color para el waveform (tecla `Z`).
+- **BORING HUMAN MODE**: 11 perfiles de color monocromatico (tecla `Z`).
+- **PIXEL HELL**: aspecto pixeleado para meters y waveform (tecla `C`).
 - **Análisis de pista**: BPM con detección de beats y KEY en notación Camelot,
   en un hilo aparte y con caché en disco para abrir rápido la próxima vez.
 - **Paneles tipo MiniMeters**: espectrograma, osciloscopio, espectro y estéreo metro.
@@ -46,7 +47,7 @@ pantalla, listo para compartir.
 - **Grabador de video tipo screen record**: graba en MP4 con el audio incluido.
   El waveform siempre se graba; Label, Artwork y Meters se pueden activar o desactivar.
   Resolución de 1280, 1920 o 2048 px de ancho, 30 fps.
-  El archivo se guarda como `DDMMAAAA_HH-MM.mp4` en la carpeta de Videos.
+  El archivo se guarda como `ARTISTA_PISTA_DD-MM-AAAA_HH-MM-SS.mp4` en la carpeta de Videos.
 - **Atajos rápidos** para todo: ver la tabla abajo.
 - **Instalador en español** para Windows, por usuario, sin permisos de administrador.
 - **Corrección manual de KEY y BPM** si el análisis no es exacto.
