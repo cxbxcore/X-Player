@@ -6,11 +6,22 @@
 
 [Versión en español](README.md) · **Current version: v1.5.0**
 
+> **Also by CXB:** [X-PLAYER Android](https://github.com/cxbxcore/X-PLAYER-Mobile) · [X WAVEFORM](https://github.com/cxbxcore/X-WAVEFORM)
+
 <p align="center">
   <strong>Local audio player with a Serato-style waveform, BPM, Camelot KEY, MiniMeters-style panels and a video recorder with audio. For Windows and macOS.</strong>
 </p>
 
 I am a musician, not a programmer. I don't know how to program and I didn't have the resources to pay a developer, so I made this program with artificial intelligence, as best I could, from an idea I had had for a long time: I didn't want to open MiniMeters, Serato and OBS just to record the spectrum of a song. What mattered most to me was reconstructing the waveform in Serato style, and that is the heart of X-PLAYER. The rest, the Rekordbox style, the MiniMeters-style meters and Mega Oscilloscope, is a plus. The meters are generic, they work, but they are not an exact copy of anything. It is open source because that is how it should be. Use it, improve it, make it yours.
+
+
+## Screenshots and demo
+
+![X-PLAYER on PC playing a track, with Serato-style waveform, BPM and Camelot key](assets/screenshots/x-player-pc-screenshot.png)
+
+![X-PLAYER on PC with MiniMeters-style panels and pink waveform](assets/screenshots/x-player-pc-demo.png)
+
+![Animated demo of X-PLAYER switching waveform styles and colors](assets/screenshots/x-player-pc-demo.gif)
 
 ## What is X-PLAYER?
 

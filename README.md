@@ -12,9 +12,20 @@
   <b>CXB &amp; Dark Lord Releases</b>
 </p>
 
+> **También de CXB:** [X-PLAYER Android](https://github.com/cxbxcore/X-PLAYER-Mobile) · [X WAVEFORM](https://github.com/cxbxcore/X-WAVEFORM)
+
 ---
 
 Soy músico, no programador. No sé programar y no tenía recursos para pagarle a un desarrollador, así que hice este programa con inteligencia artificial, como mejor pude, desde una idea que tenía hace tiempo: no quería abrir MiniMeters, Serato y OBS solo para grabar el espectro de una canción. Lo que más me importaba era reconstruir el waveform al estilo de Serato, y eso es el corazón de X-PLAYER. El resto, el estilo Rekordbox, los meters tipo MiniMeters y Mega Oscilloscope, es un plus. Los meters son genéricos, funcionan, pero no son copia exacta de nada. Es código abierto porque así debe ser. Úsalo, mejóralo, hazlo tuyo.
+
+
+## Capturas y demo
+
+![X-PLAYER en PC reproduciendo una pista, con waveform estilo Serato, BPM y key Camelot](assets/screenshots/x-player-pc-screenshot.png)
+
+![X-PLAYER en PC con paneles tipo MiniMeters y waveform rosa](assets/screenshots/x-player-pc-demo.png)
+
+![Demo animada de X-PLAYER cambiando estilos y colores de waveform](assets/screenshots/x-player-pc-demo.gif)
 
 ## Qué es X-PLAYER
 
